@@ -10,9 +10,13 @@ import {
   Gauge,
   HelpCircle,
   LayoutDashboard,
+  Mail,
+  MapPin,
   Plus,
   Plug,
+  Phone,
   Radio,
+  Save,
   Search,
   Settings,
   ShieldCheck,
@@ -41,12 +45,50 @@ import {
   Toggle,
 } from "./components/dashboard";
 import { partnerApiClient } from "./api";
-import type { Agent, ApiError, BillingSummary, Company, Integration, ReceptionistTemplate } from "./api";
+import type {
+  Agent,
+  ApiError,
+  BillingSummary,
+  Company,
+  CompanyInput,
+  CompanyPatch,
+  Integration,
+  ReceptionistTemplate,
+} from "./api";
 import { voculisConfig } from "./config/voculisConfig";
 
 type TemplateSnapshot =
   | { status: "loading" }
   | { status: "ready"; templates: ReceptionistTemplate[]; error: ApiError | null };
+
+type CompaniesSnapshot =
+  | { status: "loading" }
+  | {
+      status: "ready";
+      companies: Company[];
+      agentsByCompany: Record<string, Agent[]>;
+      errors: ApiError[];
+    };
+
+type CompanyForm = {
+  name: string;
+  organizationNumber: string;
+  city: string;
+  industry: string;
+  contactEmail: string;
+  phoneNumber: string;
+  status: Company["status"];
+};
+
+const emptyCompanyForm: CompanyForm = {
+  name: "",
+  organizationNumber: "",
+  city: "",
+  industry: "",
+  contactEmail: "",
+  phoneNumber: "",
+  status: "lead",
+};
 
 export function App() {
   return (
@@ -215,6 +257,7 @@ function DashboardShell({ children }: { children: ReactNode }) {
 function DashboardPage({ route }: { route: DashboardRoute }) {
   const isOverview = route.path === "/overview";
   const isTemplates = route.path === "/templates";
+  const isCompanies = route.path === "/companies";
 
   return (
     <>
@@ -223,6 +266,8 @@ function DashboardPage({ route }: { route: DashboardRoute }) {
         <OverviewContent />
       ) : isTemplates ? (
         <TemplatesContent />
+      ) : isCompanies ? (
+        <CompaniesContent />
       ) : (
         <ReusableSurface route={route} />
       )}
@@ -233,6 +278,7 @@ function DashboardPage({ route }: { route: DashboardRoute }) {
 function PageHeader({ route }: { route: DashboardRoute }) {
   const isOverview = route.path === "/overview";
   const isTemplates = route.path === "/templates";
+  const isCompanies = route.path === "/companies";
 
   return (
     <section className="page-header">
@@ -241,13 +287,13 @@ function PageHeader({ route }: { route: DashboardRoute }) {
         <p>{route.description}</p>
       </div>
       <div className="header-actions">
-        {isOverview || isTemplates ? null : (
+        {isOverview || isTemplates || isCompanies ? null : (
           <Button demoOnly>
             <Download size={16} aria-hidden="true" />
             Export Report
           </Button>
         )}
-        {isTemplates ? null : (
+        {isTemplates || isCompanies ? null : (
           <Button variant="primary" demoOnly={route.status === "demo-only" || isOverview}>
             <Plus size={16} aria-hidden="true" />
             New Agent
@@ -255,6 +301,386 @@ function PageHeader({ route }: { route: DashboardRoute }) {
         )}
       </div>
     </section>
+  );
+}
+
+function CompanyField({
+  label,
+  value,
+  onChange,
+  type = "text",
+}: {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  type?: "email" | "text";
+}) {
+  return (
+    <label className="company-field">
+      <span>{label}</span>
+      <input
+        onChange={(event) => onChange(event.target.value)}
+        type={type}
+        value={value}
+      />
+    </label>
+  );
+}
+
+function InfoTile({
+  icon,
+  label,
+  value,
+}: {
+  icon: ReactNode;
+  label: string;
+  value: string;
+}) {
+  return (
+    <article className="info-tile">
+      {icon}
+      <span>{label}</span>
+      <strong>{value}</strong>
+    </article>
+  );
+}
+
+function companyToForm(company: Company): CompanyForm {
+  return {
+    name: company.name,
+    organizationNumber: company.organizationNumber,
+    city: company.city,
+    industry: company.industry,
+    contactEmail: company.contactEmail,
+    phoneNumber: company.phoneNumber,
+    status: company.status,
+  };
+}
+
+function formToCompanyInput(form: CompanyForm): CompanyInput {
+  return {
+    name: form.name.trim(),
+    organizationNumber: form.organizationNumber.trim(),
+    city: form.city.trim(),
+    industry: form.industry.trim(),
+    contactEmail: form.contactEmail.trim(),
+    phoneNumber: form.phoneNumber.trim(),
+    status: form.status,
+  };
+}
+
+function getCompanyPatch(input: CompanyInput): CompanyPatch {
+  return {
+    name: input.name,
+    organizationNumber: input.organizationNumber,
+    city: input.city,
+    industry: input.industry,
+    contactEmail: input.contactEmail,
+    phoneNumber: input.phoneNumber,
+    status: input.status,
+  };
+}
+
+function getCompanyInitials(value: string): string {
+  const initials = value
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase())
+    .join("");
+
+  return initials || "CO";
+}
+
+function getCompanyStatusTone(
+  status: Company["status"],
+): "success" | "warning" | "error" | "info" | "neutral" {
+  if (status === "active") {
+    return "success";
+  }
+
+  if (status === "paused") {
+    return "warning";
+  }
+
+  if (status === "onboarding") {
+    return "info";
+  }
+
+  return "neutral";
+}
+
+function CompaniesContent() {
+  const [snapshot, setSnapshot] = useState<CompaniesSnapshot>({ status: "loading" });
+  const [query, setQuery] = useState("");
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [formMode, setFormMode] = useState<"create" | "edit">("edit");
+  const [form, setForm] = useState<CompanyForm>(emptyCompanyForm);
+  const [feedback, setFeedback] = useState<{ tone: "success" | "error"; text: string } | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
+
+  const loadCompanies = async (nextSelectedId?: string) => {
+    setSnapshot({ status: "loading" });
+
+    const companiesResult = await partnerApiClient.getCompanies();
+    const companies = companiesResult.data ?? [];
+    const agentResults = await Promise.all(
+      companies.map((company) => partnerApiClient.getAgents(company.id)),
+    );
+    const agentsByCompany = companies.reduce<Record<string, Agent[]>>((acc, company, index) => {
+      acc[company.id] = agentResults[index]?.data ?? [];
+      return acc;
+    }, {});
+    const errors = [companiesResult.error, ...agentResults.map((result) => result.error)].filter(
+      Boolean,
+    ) as ApiError[];
+
+    setSnapshot({ status: "ready", companies, agentsByCompany, errors });
+    setSelectedId(nextSelectedId ?? selectedId ?? companies[0]?.id ?? null);
+  };
+
+  useEffect(() => {
+    void loadCompanies();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const companies = snapshot.status === "ready" ? snapshot.companies : [];
+  const filteredCompanies = useMemo(
+    () =>
+      companies.filter((company) =>
+        [
+          company.name,
+          company.organizationNumber,
+          company.city,
+          company.industry,
+          company.contactEmail,
+          company.phoneNumber,
+          company.status,
+        ]
+          .join(" ")
+          .toLowerCase()
+          .includes(query.trim().toLowerCase()),
+      ),
+    [companies, query],
+  );
+  const selectedCompany =
+    formMode === "edit"
+      ? companies.find((company) => company.id === selectedId) ?? filteredCompanies[0] ?? null
+      : null;
+  const selectedAgents =
+    snapshot.status === "ready" && selectedCompany
+      ? snapshot.agentsByCompany[selectedCompany.id] ?? []
+      : [];
+
+  useEffect(() => {
+    if (formMode === "edit" && selectedCompany) {
+      setForm(companyToForm(selectedCompany));
+      setFeedback(null);
+    }
+  }, [formMode, selectedCompany]);
+
+  async function selectCompany(companyId: string) {
+    setSelectedId(companyId);
+    setFormMode("edit");
+    const result = await partnerApiClient.getCompany(companyId);
+
+    if (result.data) {
+      setForm(companyToForm(result.data));
+    } else if (result.error) {
+      setFeedback({ tone: "error", text: result.error.message });
+    }
+  }
+
+  function updateField<K extends keyof CompanyForm>(key: K, value: CompanyForm[K]) {
+    setForm((current) => ({ ...current, [key]: value }));
+  }
+
+  async function saveCompany() {
+    setIsSaving(true);
+    setFeedback(null);
+
+    const input = formToCompanyInput(form);
+    const result =
+      formMode === "create" || !selectedCompany
+        ? await partnerApiClient.createCompany(input)
+        : await partnerApiClient.updateCompany(selectedCompany.id, getCompanyPatch(input));
+
+    setIsSaving(false);
+
+    if (result.error) {
+      setFeedback({ tone: "error", text: result.error.message });
+      return;
+    }
+
+    setFormMode("edit");
+    setFeedback({
+      tone: "success",
+      text: formMode === "create" ? "Company created." : "Company updated.",
+    });
+    await loadCompanies(result.data.id);
+  }
+
+  return (
+    <div className="companies-shell">
+      <section className="companies-list-panel">
+        <div className="companies-list-head">
+          <h2>Companies</h2>
+          <Button
+            variant="primary"
+            disabled={isSaving}
+            onClick={() => {
+              setFormMode("create");
+              setSelectedId(null);
+              setForm(emptyCompanyForm);
+              setFeedback(null);
+            }}
+          >
+            <Plus size={16} aria-hidden="true" />
+            New
+          </Button>
+        </div>
+
+        <label className="search-field company-search">
+          <Search size={17} aria-hidden="true" />
+          <input
+            aria-label="Search companies"
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder="Search companies..."
+            type="search"
+            value={query}
+          />
+        </label>
+
+        <div className="company-list">
+          {snapshot.status === "loading" ? (
+            <StateBlock state="loading" title="Loading companies" body="Fetching Partner API company records." />
+          ) : filteredCompanies.length ? (
+            filteredCompanies.map((company) => {
+              const linkedAgents =
+                snapshot.status === "ready" ? snapshot.agentsByCompany[company.id]?.length ?? 0 : 0;
+
+              return (
+                <button
+                  className={company.id === selectedCompany?.id ? "company-list-item active" : "company-list-item"}
+                  key={company.id}
+                  onClick={() => void selectCompany(company.id)}
+                  type="button"
+                >
+                  <span>
+                    <strong>{company.name}</strong>
+                    <Badge tone="neutral">{company.industry}</Badge>
+                  </span>
+                  <small>
+                    <MapPin size={14} aria-hidden="true" />
+                    {company.city}
+                    <Bot size={14} aria-hidden="true" />
+                    {linkedAgents} agents
+                  </small>
+                </button>
+              );
+            })
+          ) : (
+            <StateBlock state="empty" title="No matching companies" body="Adjust the search to find another partner company." />
+          )}
+        </div>
+      </section>
+
+      <section className="company-detail-panel">
+        {snapshot.status === "ready" && snapshot.errors.length ? (
+          <StateBlock
+            state="error"
+            title="Company request issue"
+            body={snapshot.errors[0]?.message ?? "Partner API company data could not be loaded."}
+          />
+        ) : null}
+
+        <div className="company-detail-card">
+          <div className="company-detail-head">
+            <div className="company-identity">
+              <div className="company-avatar">
+                {getCompanyInitials(formMode === "create" ? form.name : selectedCompany?.name ?? "")}
+              </div>
+              <div>
+                <h2>{formMode === "create" ? "Create company" : selectedCompany?.name ?? "Company details"}</h2>
+                <p>{formMode === "create" ? "Add a supported Partner API company record." : selectedCompany?.organizationNumber}</p>
+              </div>
+            </div>
+            <div className="company-actions">
+              <Badge tone={getCompanyStatusTone(form.status)}>{form.status}</Badge>
+              <Button disabled={isSaving} onClick={() => void saveCompany()} variant="primary">
+                {formMode === "create" ? <Plus size={16} aria-hidden="true" /> : <Save size={16} aria-hidden="true" />}
+                {isSaving ? "Saving" : formMode === "create" ? "Create" : "Save"}
+              </Button>
+            </div>
+          </div>
+
+          <div className="company-form-grid">
+            <CompanyField label="Company name" value={form.name} onChange={(value) => updateField("name", value)} />
+            <CompanyField label="Organization number" value={form.organizationNumber} onChange={(value) => updateField("organizationNumber", value)} />
+            <CompanyField label="City" value={form.city} onChange={(value) => updateField("city", value)} />
+            <CompanyField label="Industry" value={form.industry} onChange={(value) => updateField("industry", value)} />
+            <CompanyField label="Contact email" type="email" value={form.contactEmail} onChange={(value) => updateField("contactEmail", value)} />
+            <CompanyField label="Phone number" value={form.phoneNumber} onChange={(value) => updateField("phoneNumber", value)} />
+            <label className="company-field">
+              <span>Status</span>
+              <select
+                onChange={(event) => updateField("status", event.target.value as Company["status"])}
+                value={form.status}
+              >
+                <option value="lead">Lead</option>
+                <option value="onboarding">Onboarding</option>
+                <option value="active">Active</option>
+                <option value="paused">Paused</option>
+              </select>
+            </label>
+          </div>
+
+          {feedback ? (
+            <div className={`company-feedback company-feedback-${feedback.tone}`}>
+              {feedback.text}
+            </div>
+          ) : null}
+        </div>
+
+        <div className="company-contact-grid">
+          <InfoTile icon={<MapPin size={16} />} label="Location" value={form.city || "Not set"} />
+          <InfoTile icon={<Mail size={16} />} label="Email" value={form.contactEmail || "Not set"} />
+          <InfoTile icon={<Phone size={16} />} label="Phone" value={form.phoneNumber || "Not set"} />
+        </div>
+
+        <section className="linked-agents-panel">
+          <div className="panel-head">
+            <div>
+              <h2>Linked Agents</h2>
+              <p>Agents are read from supported company-scoped Partner API data.</p>
+            </div>
+          </div>
+          <div className="linked-agent-grid">
+            {formMode === "create" ? (
+              <StateBlock state="empty" title="No linked agents yet" body="Create the company before agent links are available." />
+            ) : selectedAgents.length ? (
+              selectedAgents.map((agent) => (
+                <article className="linked-agent-card" key={agent.id}>
+                  <div>
+                    <Bot size={18} aria-hidden="true" />
+                    <div>
+                      <strong>{agent.name}</strong>
+                      <p>{agent.voice}</p>
+                    </div>
+                  </div>
+                  <div className="linked-agent-meta">
+                    <Badge tone={agent.status === "active" ? "success" : "warning"}>{agent.status}</Badge>
+                    <span>{agent.phoneNumber}</span>
+                  </div>
+                </article>
+              ))
+            ) : (
+              <StateBlock state="empty" title="No linked agents" body="This company does not have Partner API agents yet." />
+            )}
+          </div>
+        </section>
+      </section>
+    </div>
   );
 }
 

@@ -14,16 +14,19 @@ export function Button({
   variant = "secondary",
   demoOnly = false,
   disabled = false,
+  onClick,
 }: {
   children: ReactNode;
   variant?: ButtonVariant;
   demoOnly?: boolean;
   disabled?: boolean;
+  onClick?: () => void;
 }) {
   return (
     <button
       className={`ui-button ui-button-${variant}`}
       disabled={disabled || demoOnly}
+      onClick={onClick}
       title={demoOnly ? "Demo-only action" : undefined}
       type="button"
     >

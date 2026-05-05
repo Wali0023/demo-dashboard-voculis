@@ -136,6 +136,7 @@ export type PartnerApiClient = {
   ) => Promise<ApiResult<RequirementSummary>>;
   getCompanies: () => Promise<ApiResult<Company[]>>;
   createCompany: (input: CompanyInput) => Promise<ApiResult<Company>>;
+  getCompany: (companyId: string) => Promise<ApiResult<Company>>;
   updateCompany: (
     companyId: string,
     patch: CompanyPatch,
