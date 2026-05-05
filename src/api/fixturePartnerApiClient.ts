@@ -14,33 +14,188 @@ const now = "2026-05-05T12:00:00.000Z";
 
 const templates: ReceptionistTemplate[] = [
   {
-    id: "tpl-clinic-receptionist-sv",
-    name: "Klinikreceptionist",
+    id: "tpl-swedish-receptionist",
+    name: "Swedish Receptionist",
+    source: "partner",
+    status: "active",
     locale: "sv-SE",
     description:
-      "Tar emot samtal, bokar om tider och fångar triageuppgifter för vårdteam.",
+      "Handles inbound calls, routes to departments, and captures basic messages.",
+    channels: ["phone"],
+    recommendedFor: ["Reception", "Clinics", "Local service"],
+    requirements: [
+      {
+        id: "company-info",
+        title: "Company Info Requirements",
+        items: [
+          {
+            key: "company_name",
+            description: "Exact legal name for greetings.",
+            required: true,
+            source: "partner",
+          },
+          {
+            key: "office_hours",
+            description: "Timezone-aware opening schedule.",
+            required: false,
+            source: "partner",
+          },
+        ],
+      },
+      {
+        id: "agent-behavior",
+        title: "Agent Behavior",
+        items: [
+          {
+            key: "fallback_number",
+            description: "Routing destination if AI cannot resolve.",
+            required: true,
+            source: "partner",
+          },
+          {
+            key: "greeting_script",
+            description: "Initial phrase spoken when picking up.",
+            required: true,
+            source: "global",
+          },
+        ],
+      },
+    ],
+    voice: {
+      name: "Alva",
+      provider: "ElevenLabs",
+      locale: "Swedish (SE)",
+    },
+    integrations: [
+      {
+        id: "call-summary-webhook",
+        name: "Call Summary Webhook",
+        description: "Sends transcript post-call.",
+        configured: true,
+        source: "partner",
+      },
+      {
+        id: "calendar-sync",
+        name: "Calendar Sync",
+        description: "Not configured in template.",
+        configured: false,
+        source: "global",
+      },
+    ],
+    updatedAt: "2026-04-24T10:30:00.000Z",
+  },
+  {
+    id: "tpl-clinic-receptionist-sv",
+    name: "Clinic Receptionist",
+    source: "global",
+    status: "active",
+    locale: "sv-SE",
+    description:
+      "Receives calls, reschedules appointments, and captures triage details.",
     channels: ["phone", "chat"],
-    recommendedFor: ["Tandvård", "Vårdcentral", "Fysioterapi"],
+    recommendedFor: ["Dental care", "Primary care", "Physiotherapy"],
+    requirements: [
+      {
+        id: "clinic-profile",
+        title: "Clinic Profile",
+        items: [
+          {
+            key: "clinic_name",
+            description: "Public clinic name used in greetings.",
+            required: true,
+            source: "global",
+          },
+          {
+            key: "booking_policy",
+            description: "Rules for rescheduling and cancellations.",
+            required: true,
+            source: "partner",
+          },
+        ],
+      },
+    ],
+    voice: {
+      name: "Linnea",
+      provider: "Voculis",
+      locale: "Swedish (SE)",
+    },
+    integrations: [],
     updatedAt: "2026-04-28T09:30:00.000Z",
   },
   {
     id: "tpl-property-service-sv",
-    name: "Fastighetsservice",
+    name: "Property Service",
+    source: "global",
+    status: "active",
     locale: "sv-SE",
     description:
-      "Registrerar felanmälningar, prioriterar ärenden och kopplar jourärenden vidare.",
+      "Registers service cases, prioritizes issues, and routes urgent calls.",
     channels: ["phone", "email"],
-    recommendedFor: ["Fastighet", "Bostadsrätt", "Jourservice"],
+    recommendedFor: ["Property", "Housing association", "On-call service"],
+    requirements: [
+      {
+        id: "service-routing",
+        title: "Service Routing",
+        items: [
+          {
+            key: "emergency_contact",
+            description: "Escalation contact for urgent maintenance.",
+            required: true,
+            source: "partner",
+          },
+          {
+            key: "property_list",
+            description: "Supported addresses and property aliases.",
+            required: true,
+            source: "partner",
+          },
+        ],
+      },
+    ],
+    voice: {
+      name: "Oskar",
+      provider: "Voculis",
+      locale: "Swedish (SE)",
+    },
+    integrations: [],
     updatedAt: "2026-04-24T13:10:00.000Z",
   },
   {
     id: "tpl-salon-booking-sv",
-    name: "Bokningsassistent",
+    name: "Booking Assistant",
+    source: "global",
+    status: "draft",
     locale: "sv-SE",
     description:
-      "Hanterar bokningar, väntelistor och avbokningar för lokala tjänsteföretag.",
+      "Handles bookings, waitlists, and cancellations for local service teams.",
     channels: ["phone", "chat", "email"],
-    recommendedFor: ["Salong", "Naprapat", "Optiker"],
+    recommendedFor: ["Salon", "Naprapath", "Optician"],
+    requirements: [
+      {
+        id: "booking-rules",
+        title: "Booking Rules",
+        items: [
+          {
+            key: "service_catalog",
+            description: "Services, durations, and booking buffers.",
+            required: true,
+            source: "global",
+          },
+          {
+            key: "calendar_provider",
+            description: "Calendar destination for confirmed bookings.",
+            required: false,
+            source: "partner",
+          },
+        ],
+      },
+    ],
+    voice: {
+      name: "Maja",
+      provider: "Voculis",
+      locale: "Swedish (SE)",
+    },
+    integrations: [],
     updatedAt: "2026-04-20T15:45:00.000Z",
   },
 ];
@@ -51,7 +206,7 @@ let companies: Company[] = [
     name: "Nordic Dental Stockholm",
     organizationNumber: "559184-4421",
     city: "Stockholm",
-    industry: "Tandvård",
+    industry: "Tandvard",
     contactEmail: "drift@nordicdental.se",
     phoneNumber: "+46855501910",
     status: "active",
@@ -59,9 +214,9 @@ let companies: Company[] = [
   },
   {
     id: "cmp-malmo-fastighet",
-    name: "Malmö Fastighetsservice",
+    name: "Malmo Fastighetsservice",
     organizationNumber: "556772-1184",
-    city: "Malmö",
+    city: "Malmo",
     industry: "Fastighet",
     contactEmail: "support@malmofastighet.se",
     phoneNumber: "+46405550125",
@@ -70,10 +225,10 @@ let companies: Company[] = [
   },
   {
     id: "cmp-uppsala-halsa",
-    name: "Uppsala Hälsoklinik",
+    name: "Uppsala Halsoklinik",
     organizationNumber: "559004-7718",
     city: "Uppsala",
-    industry: "Privat vård",
+    industry: "Privat vard",
     contactEmail: "kontakt@uppsalahalsa.se",
     phoneNumber: "+46185550183",
     status: "lead",
