@@ -334,6 +334,13 @@ export function createFixturePartnerApiClient(): PartnerApiClient {
 
       return ok(company);
     },
+    getCompany: async (companyId) => {
+      const company = companies.find((item) => item.id === companyId);
+
+      return company
+        ? ok({ ...company })
+        : notFound("Company was not found in fixture data.");
+    },
     updateCompany: async (companyId, patch) => {
       const company = companies.find((item) => item.id === companyId);
 

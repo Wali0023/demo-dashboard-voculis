@@ -36,6 +36,8 @@ export function createLivePartnerApiClient(
         method: "POST",
         body: input,
       }),
+    getCompany: (companyId) =>
+      request<Company>(`/companies/${encodeURIComponent(companyId)}`),
     updateCompany: (companyId, patch) =>
       request<Company>(`/companies/${encodeURIComponent(companyId)}`, {
         method: "PATCH",
