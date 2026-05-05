@@ -243,7 +243,10 @@ let agents: Agent[] = [
     templateId: "tpl-clinic-receptionist-sv",
     name: "Linnea",
     voice: "sv-SE Linnea",
+    access: { type: "none" },
+    integrations: ["int-google-calendar"],
     status: "active",
+    elevenLabsAgentId: "el-agt-linnea",
     phoneNumber: "+46855501333",
     createdAt: "2026-03-15T11:30:00.000Z",
   },
@@ -253,7 +256,10 @@ let agents: Agent[] = [
     templateId: "tpl-property-service-sv",
     name: "Oskar",
     voice: "sv-SE Oskar",
+    access: { type: "none" },
+    integrations: [],
     status: "provisioning",
+    elevenLabsAgentId: "el-agt-oskar",
     phoneNumber: "+46405550144",
     createdAt: "2026-04-05T09:05:00.000Z",
   },
@@ -265,6 +271,8 @@ let requirements: RequirementSummary[] = [
     companyId: "cmp-nordic-dental",
     templateId: "tpl-clinic-receptionist-sv",
     sufficiency: "sufficient",
+    score: 100,
+    canCreate: true,
     missingFields: [],
     updatedAt: "2026-04-29T08:00:00.000Z",
   },
@@ -273,6 +281,8 @@ let requirements: RequirementSummary[] = [
     companyId: "cmp-malmo-fastighet",
     templateId: "tpl-property-service-sv",
     sufficiency: "partial",
+    score: 60,
+    canCreate: false,
     missingFields: ["openingHours", "escalationContact"],
     updatedAt: "2026-04-25T16:35:00.000Z",
   },
@@ -360,7 +370,8 @@ export function createFixturePartnerApiClient(): PartnerApiClient {
         ...input,
         id: `agt-${slugify(input.name)}`,
         status: "provisioning",
-        phoneNumber: "+46855501000",
+        elevenLabsAgentId: `el-${slugify(input.name)}`,
+        phoneNumber: input.access.type === "none" ? "" : "+46855501000",
         createdAt: now,
       };
 
@@ -374,13 +385,26 @@ export function createFixturePartnerApiClient(): PartnerApiClient {
 }
 
 function createRequirement(input: RequirementInput): RequirementSummary {
+  const completedAnswers = Object.values(input.answers).filter((value) => {
+    if (Array.isArray(value)) {
+      return value.length > 0;
+    }
+
+    if (typeof value === "string") {
+      return value.trim().length > 0;
+    }
+
+    return Boolean(value);
+  }).length;
   const requirement: RequirementSummary = {
     id: `req-${input.companyId}-${input.templateId}`,
     companyId: input.companyId,
     templateId: input.templateId,
-    sufficiency: Object.keys(input.answers).length >= 4 ? "sufficient" : "partial",
+    sufficiency: completedAnswers >= 4 ? "sufficient" : "partial",
+    score: completedAnswers >= 4 ? 100 : Math.min(80, completedAnswers * 20),
+    canCreate: completedAnswers >= 4,
     missingFields:
-      Object.keys(input.answers).length >= 4
+      completedAnswers >= 4
         ? []
         : ["businessHours", "handoffInstructions"],
     updatedAt: now,
