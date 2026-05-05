@@ -54,6 +54,7 @@ import type {
   CompanyPatch,
   Integration,
   ReceptionistTemplate,
+  RequirementSummary,
 } from "./api";
 import { voculisConfig } from "./config/voculisConfig";
 
@@ -69,6 +70,33 @@ type CompaniesSnapshot =
       agentsByCompany: Record<string, Agent[]>;
       errors: ApiError[];
     };
+
+type AgentBuilderSnapshot =
+  | { status: "loading" }
+  | {
+      status: "ready";
+      templates: ReceptionistTemplate[];
+      companies: Company[];
+      integrations: Integration[];
+      errors: ApiError[];
+    };
+
+type BuilderStep = "template" | "company" | "requirements" | "review";
+
+type AgentBuilderForm = {
+  templateId: string;
+  companyId: string;
+  companyMode: "existing" | "create";
+  company: CompanyForm;
+  agentName: string;
+  voice: string;
+  businessHours: string;
+  fallbackNumber: string;
+  greetingScript: string;
+  handoffInstructions: string;
+  intakeSource: string;
+  integrationIds: string[];
+};
 
 type CompanyForm = {
   name: string;
@@ -258,6 +286,7 @@ function DashboardPage({ route }: { route: DashboardRoute }) {
   const isOverview = route.path === "/overview";
   const isTemplates = route.path === "/templates";
   const isCompanies = route.path === "/companies";
+  const isAgentBuilder = route.path === "/agent-builder";
 
   return (
     <>
@@ -268,6 +297,8 @@ function DashboardPage({ route }: { route: DashboardRoute }) {
         <TemplatesContent />
       ) : isCompanies ? (
         <CompaniesContent />
+      ) : isAgentBuilder ? (
+        <AgentBuilderContent />
       ) : (
         <ReusableSurface route={route} />
       )}
@@ -279,6 +310,7 @@ function PageHeader({ route }: { route: DashboardRoute }) {
   const isOverview = route.path === "/overview";
   const isTemplates = route.path === "/templates";
   const isCompanies = route.path === "/companies";
+  const isAgentBuilder = route.path === "/agent-builder";
 
   return (
     <section className="page-header">
@@ -287,13 +319,13 @@ function PageHeader({ route }: { route: DashboardRoute }) {
         <p>{route.description}</p>
       </div>
       <div className="header-actions">
-        {isOverview || isTemplates || isCompanies ? null : (
+        {isOverview || isTemplates || isCompanies || isAgentBuilder ? null : (
           <Button demoOnly>
             <Download size={16} aria-hidden="true" />
             Export Report
           </Button>
         )}
-        {isTemplates || isCompanies ? null : (
+        {isTemplates || isCompanies || isAgentBuilder ? null : (
           <Button variant="primary" demoOnly={route.status === "demo-only" || isOverview}>
             <Plus size={16} aria-hidden="true" />
             New Agent
@@ -1247,6 +1279,452 @@ function formatRelativeDate(value: string): string {
   }
 
   return `${days}d ago`;
+}
+
+function AgentBuilderContent() {
+  const [snapshot, setSnapshot] = useState<AgentBuilderSnapshot>({ status: "loading" });
+  const [step, setStep] = useState<BuilderStep>("template");
+  const [form, setForm] = useState<AgentBuilderForm>({
+    templateId: "",
+    companyId: "",
+    companyMode: "existing",
+    company: { ...emptyCompanyForm, status: "onboarding" },
+    agentName: "Reception Assistant",
+    voice: "",
+    businessHours: "Mon-Fri 08:00-17:00",
+    fallbackNumber: "",
+    greetingScript: "Hej, du har kommit till receptionen. Hur kan jag hjalpa dig?",
+    handoffInstructions: "Collect name, phone number, reason for calling, and preferred callback time.",
+    intakeSource: "Manual intake",
+    integrationIds: [],
+  });
+  const [requirements, setRequirements] = useState<RequirementSummary | null>(null);
+  const [feedback, setFeedback] = useState<{ tone: "success" | "error"; text: string } | null>(null);
+  const [createdAgent, setCreatedAgent] = useState<Agent | null>(null);
+  const [isChecking, setIsChecking] = useState(false);
+  const [isCreating, setIsCreating] = useState(false);
+
+  useEffect(() => {
+    let isActive = true;
+
+    Promise.all([
+      partnerApiClient.getTemplates(),
+      partnerApiClient.getCompanies(),
+      partnerApiClient.getIntegrations(),
+    ]).then(([templatesResult, companiesResult, integrationsResult]) => {
+      if (!isActive) {
+        return;
+      }
+
+      const templates = templatesResult.data ?? [];
+      const companies = companiesResult.data ?? [];
+      const integrations = integrationsResult.data ?? [];
+      const firstTemplate = templates[0];
+      const firstCompany = companies[0];
+
+      setSnapshot({
+        status: "ready",
+        templates,
+        companies,
+        integrations,
+        errors: [
+          templatesResult.error,
+          companiesResult.error,
+          integrationsResult.error,
+        ].filter(Boolean) as ApiError[],
+      });
+      setForm((current) => ({
+        ...current,
+        templateId: current.templateId || firstTemplate?.id || "",
+        companyId: current.companyId || firstCompany?.id || "",
+        voice: current.voice || firstTemplate?.voice.name || "",
+        fallbackNumber: current.fallbackNumber || firstCompany?.phoneNumber || "",
+      }));
+    });
+
+    return () => {
+      isActive = false;
+    };
+  }, []);
+
+  const templates = snapshot.status === "ready" ? snapshot.templates : [];
+  const companies = snapshot.status === "ready" ? snapshot.companies : [];
+  const integrations = snapshot.status === "ready" ? snapshot.integrations : [];
+  const selectedTemplate = templates.find((template) => template.id === form.templateId) ?? null;
+  const selectedCompany = companies.find((company) => company.id === form.companyId) ?? null;
+  const canCreateAgent = Boolean(requirements?.canCreate || requirements?.sufficiency === "sufficient");
+  const steps: BuilderStep[] = ["template", "company", "requirements", "review"];
+
+  function updateBuilderField<K extends keyof AgentBuilderForm>(
+    key: K,
+    value: AgentBuilderForm[K],
+  ) {
+    setForm((current) => ({ ...current, [key]: value }));
+    setCreatedAgent(null);
+    setFeedback(null);
+  }
+
+  function updateBuilderCompany<K extends keyof CompanyForm>(key: K, value: CompanyForm[K]) {
+    setForm((current) => ({
+      ...current,
+      company: { ...current.company, [key]: value },
+    }));
+    setFeedback(null);
+  }
+
+  async function ensureCompany(): Promise<Company | null> {
+    if (form.companyMode === "existing") {
+      return selectedCompany;
+    }
+
+    const input = formToCompanyInput(form.company);
+    const result = await partnerApiClient.createCompany(input);
+
+    if (result.error) {
+      setFeedback({ tone: "error", text: result.error.message });
+      return null;
+    }
+
+    const company = result.data;
+    setSnapshot((current) =>
+      current.status === "ready"
+        ? { ...current, companies: [company, ...current.companies] }
+        : current,
+    );
+    setForm((current) => ({
+      ...current,
+      companyId: company.id,
+      companyMode: "existing",
+      fallbackNumber: current.fallbackNumber || company.phoneNumber,
+    }));
+
+    return company;
+  }
+
+  async function checkRequirements() {
+    if (!selectedTemplate) {
+      setFeedback({ tone: "error", text: "Choose a template before checking requirements." });
+      return;
+    }
+
+    setIsChecking(true);
+    setFeedback(null);
+    const company = await ensureCompany();
+
+    if (!company) {
+      setIsChecking(false);
+      return;
+    }
+
+    const result = await partnerApiClient.createRequirements({
+      companyId: company.id,
+      templateId: selectedTemplate.id,
+      answers: {
+        companyName: company.name,
+        businessHours: form.businessHours,
+        fallbackNumber: form.fallbackNumber,
+        greetingScript: form.greetingScript,
+        handoffInstructions: form.handoffInstructions,
+        intakeSource: form.intakeSource,
+        accessType: "none",
+        integrations: form.integrationIds,
+      },
+    });
+
+    setIsChecking(false);
+
+    if (result.error) {
+      setRequirements(null);
+      setFeedback({ tone: "error", text: result.error.message });
+      return;
+    }
+
+    setRequirements(result.data);
+    setFeedback({
+      tone: result.data.canCreate ? "success" : "error",
+      text: result.data.canCreate
+        ? "Requirements are sufficient for safe demo creation."
+        : "Requirements are incomplete. Review the missing fields.",
+    });
+  }
+
+  async function createAgent() {
+    if (!selectedTemplate || !requirements || !canCreateAgent) {
+      setFeedback({ tone: "error", text: "Run a successful requirements check before creating an agent." });
+      return;
+    }
+
+    const company = selectedCompany ?? (await ensureCompany());
+
+    if (!company) {
+      return;
+    }
+
+    setIsCreating(true);
+    setFeedback(null);
+
+    const result = await partnerApiClient.createAgent({
+      companyId: company.id,
+      templateId: selectedTemplate.id,
+      name: form.agentName.trim() || `${company.name} Agent`,
+      voice: form.voice || selectedTemplate.voice.name,
+      requirementsId: requirements.id,
+      access: { type: "none" },
+      integrations: form.integrationIds,
+    });
+
+    setIsCreating(false);
+
+    if (result.error) {
+      setCreatedAgent(null);
+      setFeedback({ tone: "error", text: result.error.message });
+      return;
+    }
+
+    setCreatedAgent(result.data);
+    setFeedback({ tone: "success", text: "Agent creation request submitted." });
+  }
+
+  return (
+    <div className="agent-builder-shell">
+      <section className="builder-steps" aria-label="Agent Builder steps">
+        {steps.map((item, index) => (
+          <button
+            className={item === step ? "active" : ""}
+            key={item}
+            onClick={() => setStep(item)}
+            type="button"
+          >
+            <span>{index + 1}</span>
+            {item}
+          </button>
+        ))}
+      </section>
+
+      {snapshot.status === "loading" ? (
+        <StateBlock state="loading" title="Loading Agent Builder" body="Fetching templates, companies, and integrations." />
+      ) : (
+        <div className="agent-builder-grid">
+          <section className="builder-main-panel">
+            {snapshot.errors.length ? (
+              <StateBlock state="error" title="Builder request issue" body={snapshot.errors[0]?.message ?? "Partner API data could not be loaded."} />
+            ) : null}
+
+            {step === "template" ? (
+              <div className="builder-section">
+                <div className="panel-head compact">
+                  <h2>Template Selection</h2>
+                  <Badge tone="info">{templates.length} available</Badge>
+                </div>
+                <div className="builder-card-list">
+                  {templates.map((template) => (
+                    <button
+                      className={template.id === form.templateId ? "builder-card selected" : "builder-card"}
+                      key={template.id}
+                      onClick={() => {
+                        updateBuilderField("templateId", template.id);
+                        updateBuilderField("voice", template.voice.name);
+                      }}
+                      type="button"
+                    >
+                      <strong>{template.name}</strong>
+                      <p>{template.description}</p>
+                      <span>
+                        <Badge tone={template.source === "partner" ? "info" : "neutral"}>{template.source}</Badge>
+                        <Badge tone="neutral">{formatLocale(template.locale)}</Badge>
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ) : null}
+
+            {step === "company" ? (
+              <div className="builder-section">
+                <div className="panel-head compact">
+                  <h2>Company</h2>
+                  <div className="builder-segmented">
+                    <button className={form.companyMode === "existing" ? "active" : ""} onClick={() => updateBuilderField("companyMode", "existing")} type="button">Existing</button>
+                    <button className={form.companyMode === "create" ? "active" : ""} onClick={() => updateBuilderField("companyMode", "create")} type="button">Create</button>
+                  </div>
+                </div>
+                {form.companyMode === "existing" ? (
+                  <div className="builder-card-list">
+                    {companies.map((company) => (
+                      <button
+                        className={company.id === form.companyId ? "builder-card selected" : "builder-card"}
+                        key={company.id}
+                        onClick={() => {
+                          updateBuilderField("companyId", company.id);
+                          updateBuilderField("fallbackNumber", company.phoneNumber);
+                        }}
+                        type="button"
+                      >
+                        <strong>{company.name}</strong>
+                        <p>{company.industry} - {company.city}</p>
+                        <span>
+                          <Badge tone={getCompanyStatusTone(company.status)}>{company.status}</Badge>
+                          <small>{company.phoneNumber}</small>
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="builder-form-grid">
+                    <BuilderInput label="Company name" value={form.company.name} onChange={(value) => updateBuilderCompany("name", value)} />
+                    <BuilderInput label="Organization number" value={form.company.organizationNumber} onChange={(value) => updateBuilderCompany("organizationNumber", value)} />
+                    <BuilderInput label="City" value={form.company.city} onChange={(value) => updateBuilderCompany("city", value)} />
+                    <BuilderInput label="Industry" value={form.company.industry} onChange={(value) => updateBuilderCompany("industry", value)} />
+                    <BuilderInput label="Contact email" type="email" value={form.company.contactEmail} onChange={(value) => updateBuilderCompany("contactEmail", value)} />
+                    <BuilderInput label="Phone number" value={form.company.phoneNumber} onChange={(value) => updateBuilderCompany("phoneNumber", value)} />
+                  </div>
+                )}
+              </div>
+            ) : null}
+
+            {step === "requirements" ? (
+              <div className="builder-section">
+                <div className="panel-head compact">
+                  <h2>Requirements</h2>
+                  <Badge tone="neutral">{form.intakeSource}</Badge>
+                </div>
+                <div className="builder-form-grid">
+                  <BuilderInput label="Agent name" value={form.agentName} onChange={(value) => updateBuilderField("agentName", value)} />
+                  <BuilderInput label="Voice" value={form.voice} onChange={(value) => updateBuilderField("voice", value)} />
+                  <BuilderInput label="Business hours" value={form.businessHours} onChange={(value) => updateBuilderField("businessHours", value)} />
+                  <BuilderInput label="Fallback number" value={form.fallbackNumber} onChange={(value) => updateBuilderField("fallbackNumber", value)} />
+                  <BuilderTextArea label="Greeting script" value={form.greetingScript} onChange={(value) => updateBuilderField("greetingScript", value)} />
+                  <BuilderTextArea label="Handoff instructions" value={form.handoffInstructions} onChange={(value) => updateBuilderField("handoffInstructions", value)} />
+                </div>
+                <div className="integration-picker">
+                  {integrations.map((integration) => (
+                    <label key={integration.id}>
+                      <input
+                        checked={form.integrationIds.includes(integration.id)}
+                        onChange={(event) =>
+                          updateBuilderField(
+                            "integrationIds",
+                            event.target.checked
+                              ? [...form.integrationIds, integration.id]
+                              : form.integrationIds.filter((id) => id !== integration.id),
+                          )
+                        }
+                        type="checkbox"
+                      />
+                      {integration.provider}
+                    </label>
+                  ))}
+                </div>
+                <Button disabled={isChecking} onClick={() => void checkRequirements()} variant="primary">
+                  <ShieldCheck size={16} aria-hidden="true" />
+                  {isChecking ? "Checking" : "Check Requirements"}
+                </Button>
+              </div>
+            ) : null}
+
+            {step === "review" ? (
+              <div className="builder-section">
+                <div className="panel-head compact">
+                  <h2>Review & Create</h2>
+                  <Badge tone={canCreateAgent ? "success" : "warning"}>{canCreateAgent ? "Can create" : "Check required"}</Badge>
+                </div>
+                <dl className="review-grid">
+                  <div><dt>Template</dt><dd>{selectedTemplate?.name ?? "Not selected"}</dd></div>
+                  <div><dt>Company</dt><dd>{selectedCompany?.name ?? (form.company.name || "Not selected")}</dd></div>
+                  <div><dt>Agent</dt><dd>{form.agentName}</dd></div>
+                  <div><dt>Voice</dt><dd>{form.voice || selectedTemplate?.voice.name || "Not set"}</dd></div>
+                  <div><dt>Access</dt><dd>none</dd></div>
+                  <div><dt>Integrations</dt><dd>{form.integrationIds.length || "None"}</dd></div>
+                </dl>
+                <Button disabled={!canCreateAgent || isCreating} onClick={() => void createAgent()} variant="primary">
+                  <Bot size={16} aria-hidden="true" />
+                  {isCreating ? "Creating" : "Create Agent"}
+                </Button>
+              </div>
+            ) : null}
+
+            {feedback ? (
+              <div className={`company-feedback company-feedback-${feedback.tone}`}>
+                {feedback.text}
+              </div>
+            ) : null}
+          </section>
+
+          <aside className="builder-summary-panel">
+            <section>
+              <h2>Sufficiency</h2>
+              {requirements ? (
+                <>
+                  <div className="score-ring">{requirements.score}%</div>
+                  <Badge tone={requirements.canCreate ? "success" : "warning"}>{requirements.sufficiency}</Badge>
+                  <p>Can create: {requirements.canCreate ? "yes" : "no"}</p>
+                  <div className="missing-fields">
+                    {requirements.missingFields.length ? (
+                      requirements.missingFields.map((field) => <span key={field}>{field}</span>)
+                    ) : (
+                      <span>None missing</span>
+                    )}
+                  </div>
+                </>
+              ) : (
+                <StateBlock state="empty" title="No check yet" body="Run the requirements check before creating the agent." />
+              )}
+            </section>
+
+            <section>
+              <h2>Creation Result</h2>
+              {createdAgent ? (
+                <dl className="result-list">
+                  <div><dt>Firestore agent ID</dt><dd>{createdAgent.id}</dd></div>
+                  <div><dt>ElevenLabs agent ID</dt><dd>{createdAgent.elevenLabsAgentId ?? "Not returned"}</dd></div>
+                  <div><dt>Status</dt><dd>{createdAgent.status}</dd></div>
+                  <div><dt>Access</dt><dd>{createdAgent.access.type}</dd></div>
+                </dl>
+              ) : (
+                <p>Successful create-agent responses appear here.</p>
+              )}
+            </section>
+          </aside>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function BuilderInput({
+  label,
+  value,
+  onChange,
+  type = "text",
+}: {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  type?: "email" | "text";
+}) {
+  return (
+    <label className="builder-field">
+      <span>{label}</span>
+      <input onChange={(event) => onChange(event.target.value)} type={type} value={value} />
+    </label>
+  );
+}
+
+function BuilderTextArea({
+  label,
+  value,
+  onChange,
+}: {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  return (
+    <label className="builder-field builder-field-wide">
+      <span>{label}</span>
+      <textarea onChange={(event) => onChange(event.target.value)} rows={4} value={value} />
+    </label>
+  );
 }
 
 function ReusableSurface({ route }: { route: DashboardRoute }) {

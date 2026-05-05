@@ -76,6 +76,8 @@ export type RequirementSummary = {
   companyId: string;
   templateId: string;
   sufficiency: "insufficient" | "partial" | "sufficient";
+  score: number;
+  canCreate: boolean;
   missingFields: string[];
   updatedAt: string;
 };
@@ -101,10 +103,16 @@ export type AgentInput = {
   templateId: string;
   name: string;
   voice: string;
+  requirementsId?: string;
+  access: {
+    type: "none" | "sip" | "byoc" | "phone_number";
+  };
+  integrations: string[];
 };
 
 export type Agent = AgentInput & {
   id: string;
+  elevenLabsAgentId?: string;
   status: "draft" | "provisioning" | "active" | "paused";
   phoneNumber: string;
   createdAt: string;
