@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Voculis Partner API - Agent Builder</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "on-secondary-fixed-variant": "#404758",
+                      "on-tertiary": "#ffffff",
+                      "on-primary": "#ffffff",
+                      "on-tertiary-fixed": "#370e00",
+                      "on-background": "#171d1c",
+                      "on-tertiary-fixed-variant": "#773215",
+                      "tertiary": "#924628",
+                      "primary-fixed-dim": "#6bd8cb",
+                      "secondary": "#575e70",
+                      "error-container": "#ffdad6",
+                      "surface-container": "#eaefed",
+                      "on-primary-fixed": "#00201d",
+                      "surface-container-highest": "#dee4e1",
+                      "secondary-fixed-dim": "#c0c6db",
+                      "on-error": "#ffffff",
+                      "surface-container-lowest": "#ffffff",
+                      "surface": "#f5faf8",
+                      "on-surface-variant": "#3d4947",
+                      "tertiary-fixed-dim": "#ffb59a",
+                      "inverse-primary": "#6bd8cb",
+                      "surface-container-high": "#e4e9e7",
+                      "background": "#f5faf8",
+                      "outline": "#6d7a77",
+                      "on-surface": "#171d1c",
+                      "inverse-surface": "#2c3130",
+                      "tertiary-fixed": "#ffdbce",
+                      "inverse-on-surface": "#edf2f0",
+                      "on-secondary-container": "#5c6274",
+                      "primary-container": "#008378",
+                      "on-primary-container": "#f4fffc",
+                      "secondary-container": "#d9dff5",
+                      "surface-tint": "#006a61",
+                      "on-error-container": "#93000a",
+                      "primary-fixed": "#89f5e7",
+                      "on-secondary-fixed": "#141b2b",
+                      "tertiary-container": "#b05e3d",
+                      "outline-variant": "#bcc9c6",
+                      "surface-container-low": "#f0f5f2",
+                      "error": "#ba1a1a",
+                      "on-secondary": "#ffffff",
+                      "on-tertiary-container": "#fffbff",
+                      "on-primary-fixed-variant": "#005049",
+                      "surface-dim": "#d6dbd9",
+                      "surface-variant": "#dee4e1",
+                      "primary": "#00685f",
+                      "surface-bright": "#f5faf8",
+                      "secondary-fixed": "#dce2f7"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.125rem",
+                      "lg": "0.25rem",
+                      "xl": "0.5rem",
+                      "full": "0.75rem"
+              },
+              "spacing": {
+                      "base": "4px",
+                      "lg": "1.5rem",
+                      "md": "1rem",
+                      "xs": "0.25rem",
+                      "sm": "0.5rem",
+                      "xl": "2rem",
+                      "gutter": "1.5rem",
+                      "margin": "2rem"
+              },
+              "fontFamily": {
+                      "label-md": [
+                              "Inter"
+                      ],
+                      "display-xl": [
+                              "Inter"
+                      ],
+                      "body-md": [
+                              "Inter"
+                      ],
+                      "headline-md": [
+                              "Inter"
+                      ],
+                      "headline-lg": [
+                              "Inter"
+                      ],
+                      "code": [
+                              "Monaco, monospace"
+                      ],
+                      "label-sm": [
+                              "Inter"
+                      ],
+                      "body-sm": [
+                              "Inter"
+                      ],
+                      "body-lg": [
+                              "Inter"
+                      ]
+              },
+              "fontSize": {
+                      "label-md": [
+                              "12px",
+                              {
+                                      "lineHeight": "16px",
+                                      "letterSpacing": "0.01em",
+                                      "fontWeight": "600"
+                              }
+                      ],
+                      "display-xl": [
+                              "30px",
+                              {
+                                      "lineHeight": "38px",
+                                      "letterSpacing": "-0.02em",
+                                      "fontWeight": "600"
+                              }
+                      ],
+                      "body-md": [
+                              "14px",
+                              {
+                                      "lineHeight": "20px",
+                                      "fontWeight": "400"
+                              }
+                      ],
+                      "headline-md": [
+                              "20px",
+                              {
+                                      "lineHeight": "28px",
+                                      "fontWeight": "600"
+                              }
+                      ],
+                      "headline-lg": [
+                              "24px",
+                              {
+                                      "lineHeight": "32px",
+                                      "letterSpacing": "-0.01em",
+                                      "fontWeight": "600"
+                              }
+                      ],
+                      "code": [
+                              "13px",
+                              {
+                                      "lineHeight": "20px",
+                                      "fontWeight": "400"
+                              }
+                      ],
+                      "label-sm": [
+                              "11px",
+                              {
+                                      "lineHeight": "14px",
+                                      "letterSpacing": "0.03em",
+                                      "fontWeight": "600"
+                              }
+                      ],
+                      "body-sm": [
+                              "13px",
+                              {
+                                      "lineHeight": "18px",
+                                      "fontWeight": "400"
+                              }
+                      ],
+                      "body-lg": [
+                              "16px",
+                              {
+                                      "lineHeight": "24px",
+                                      "fontWeight": "400"
+                              }
+                      ]
+              }
+      },
+          },
+        }
+    </script>
+</head>
+<body class="bg-background text-on-background antialiased min-h-screen font-body-md text-body-md">
+<!-- SideNavBar -->
+<nav class="fixed left-0 top-0 h-full w-[240px] border-r border-outline-variant bg-surface-container-lowest shadow-none flex flex-col py-4 z-50">
+<div class="px-6 mb-8 flex flex-col gap-2">
+<h1 class="font-headline-md text-headline-md text-on-surface">Voculis</h1>
+<span class="font-label-sm text-label-sm text-outline">Partner API</span>
+</div>
+<div class="flex-1 overflow-y-auto flex flex-col gap-1 px-3">
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg font-['Inter'] text-sm font-medium tracking-tight text-secondary hover:bg-surface-container-high hover:text-on-surface transition-all duration-150 ease-in-out" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">dashboard</span>
+                Overview
+            </a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg font-['Inter'] text-sm font-medium tracking-tight text-secondary hover:bg-surface-container-high hover:text-on-surface transition-all duration-150 ease-in-out" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">description</span>
+                Templates
+            </a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg font-['Inter'] text-sm font-medium tracking-tight text-secondary hover:bg-surface-container-high hover:text-on-surface transition-all duration-150 ease-in-out" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">business</span>
+                Companies
+            </a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg font-['Inter'] text-sm font-medium tracking-tight text-primary bg-surface-container font-semibold transition-all duration-150 ease-in-out" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">construction</span>
+                Agent Builder
+            </a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg font-['Inter'] text-sm font-medium tracking-tight text-secondary hover:bg-surface-container-high hover:text-on-surface transition-all duration-150 ease-in-out" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">smart_toy</span>
+                Agents
+            </a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg font-['Inter'] text-sm font-medium tracking-tight text-secondary hover:bg-surface-container-high hover:text-on-surface transition-all duration-150 ease-in-out" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">api</span>
+                Integrations
+            </a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg font-['Inter'] text-sm font-medium tracking-tight text-secondary hover:bg-surface-container-high hover:text-on-surface transition-all duration-150 ease-in-out" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">payments</span>
+                Billing
+            </a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg font-['Inter'] text-sm font-medium tracking-tight text-secondary hover:bg-surface-container-high hover:text-on-surface transition-all duration-150 ease-in-out" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">settings</span>
+                Settings
+            </a>
+</div>
+</nav>
+<!-- TopNavBar -->
+<header class="fixed top-0 right-0 left-[240px] h-16 border-b border-outline-variant bg-surface-container-lowest shadow-none flex justify-between items-center px-6 z-40">
+<div class="flex items-center gap-6">
+<!-- Navigation Links -->
+<nav class="flex gap-6 h-full items-center">
+<a class="font-['Inter'] text-sm font-semibold text-secondary hover:text-on-surface cursor-pointer transition-opacity duration-200" href="#">Fixture</a>
+<a class="font-['Inter'] text-sm font-semibold text-secondary hover:text-on-surface cursor-pointer transition-opacity duration-200" href="#">Live</a>
+</nav>
+</div>
+<div class="flex items-center gap-4">
+<button class="text-secondary hover:text-on-surface transition-colors cursor-pointer">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">notifications</span>
+</button>
+<button class="text-secondary hover:text-on-surface transition-colors cursor-pointer">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">help_outline</span>
+</button>
+<div class="h-8 w-8 rounded-full bg-surface-container-high border border-outline-variant overflow-hidden cursor-pointer">
+<img alt="User Profile" class="h-full w-full object-cover" data-alt="A professional headshot of a person, serving as a user profile picture. The style is modern, well-lit, and realistic. Set against a clean, neutral background typical of corporate or tech platforms. The image aligns with a light mode, tool-first UI aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBXeL96zUV5E-Xvjd9KCHFbUQxkCFQTyPdiPIEtf0Snp3VVKVYGJaNos7AuloiRC1ihzfkzpStqjFMWO211Lvz4S2g3kGYXKT9W7uEI2-nHQxLezOnRVeollZ72N61UOhwD5W34ihunkesHY10NT-1VsVswInJVg2tgrs_pXIr94YwFH6o_ZVv67cwHpZm1edRQG-DMBLzU-eiOWdhdntyXDhWEO-Pn_gslsneu4RV7A55DU1Dx6FcOqnShF8r4RwD5m_oyiRNHG3Y"/>
+</div>
+</div>
+</header>
+<!-- Main Content -->
+<main class="ml-[240px] pt-16 min-h-screen bg-background">
+<!-- Content Container -->
+<div class="max-w-7xl mx-auto p-lg flex flex-col h-[calc(100vh-4rem)]">
+<!-- Page Header & Steps -->
+<div class="mb-md">
+<h2 class="font-display-xl text-display-xl text-on-surface mb-md">Agent Builder</h2>
+<!-- Step Indicator -->
+<div class="flex items-center gap-2 mb-lg">
+<div class="flex items-center gap-2">
+<div class="h-6 w-6 rounded-full bg-primary flex items-center justify-center text-on-primary font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[14px]">check</span>
+</div>
+<span class="font-label-md text-label-md text-on-surface">Template</span>
+</div>
+<div class="w-8 h-px bg-outline-variant"></div>
+<div class="flex items-center gap-2">
+<div class="h-6 w-6 rounded-full bg-primary flex items-center justify-center text-on-primary font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[14px]">check</span>
+</div>
+<span class="font-label-md text-label-md text-on-surface">Company</span>
+</div>
+<div class="w-8 h-px bg-outline-variant"></div>
+<div class="flex items-center gap-2">
+<div class="h-6 w-6 rounded-full bg-primary flex items-center justify-center text-on-primary font-label-sm text-label-sm">3</div>
+<span class="font-label-md text-label-md text-on-surface">Requirements</span>
+</div>
+<div class="w-8 h-px bg-outline-variant"></div>
+<div class="flex items-center gap-2 opacity-50">
+<div class="h-6 w-6 rounded-full border border-outline flex items-center justify-center text-outline font-label-sm text-label-sm">4</div>
+<span class="font-label-md text-label-md text-outline">Review</span>
+</div>
+</div>
+</div>
+<!-- Split Panel Workspace -->
+<div class="flex flex-1 gap-md overflow-hidden pb-md">
+<!-- Left Panel: Form Sections -->
+<div class="flex-1 bg-surface-container-lowest border border-outline-variant rounded-lg overflow-y-auto flex flex-col p-lg gap-lg">
+<!-- Section 1: Agent Identity -->
+<section class="flex flex-col gap-md">
+<h3 class="font-headline-md text-headline-md text-on-surface border-b border-outline-variant pb-xs">Identity Configuration</h3>
+<div class="grid grid-cols-2 gap-md">
+<div class="flex flex-col gap-xs">
+<label class="font-body-sm text-body-sm font-semibold text-on-surface">Company</label>
+<div class="px-sm py-2 border border-outline-variant rounded-DEFAULT bg-surface-container-low text-secondary font-body-md text-body-md cursor-not-allowed">
+                                    Svea Fastigheter
+                                </div>
+</div>
+<div class="flex flex-col gap-xs">
+<label class="font-body-sm text-body-sm font-semibold text-on-surface">Agent Name</label>
+<input class="px-sm py-2 border border-outline-variant rounded-DEFAULT bg-surface-container-lowest text-on-surface font-body-md text-body-md focus:border-primary focus:ring-1 focus:ring-primary outline-none" type="text" value="Receptionist AI"/>
+</div>
+</div>
+</section>
+<!-- Section 2: Persona & Voice -->
+<section class="flex flex-col gap-md">
+<h3 class="font-headline-md text-headline-md text-on-surface border-b border-outline-variant pb-xs">Persona &amp; Voice</h3>
+<div class="grid grid-cols-2 gap-md">
+<div class="flex flex-col gap-xs">
+<label class="font-body-sm text-body-sm font-semibold text-on-surface">Voice Profile</label>
+<select class="px-sm py-2 border border-outline-variant rounded-DEFAULT bg-surface-container-lowest text-on-surface font-body-md text-body-md focus:border-primary focus:ring-1 focus:ring-primary outline-none appearance-none">
+<option selected="">Swedish Female (Elin)</option>
+<option>Swedish Male (Lars)</option>
+<option>English Female (Sarah)</option>
+</select>
+</div>
+<div class="flex flex-col gap-xs">
+<label class="font-body-sm text-body-sm font-semibold text-on-surface">Speaking Rate</label>
+<div class="flex items-center gap-sm h-full">
+<input class="w-full accent-primary" max="100" min="0" type="range" value="50"/>
+<span class="font-code text-code text-secondary w-8 text-right">1.0x</span>
+</div>
+</div>
+</div>
+<div class="flex flex-col gap-xs">
+<label class="font-body-sm text-body-sm font-semibold text-on-surface">System Prompt</label>
+<textarea class="px-sm py-2 border border-outline-variant rounded-DEFAULT bg-surface-container-lowest text-on-surface font-code text-code focus:border-primary focus:ring-1 focus:ring-primary outline-none resize-none" rows="4">You are a helpful receptionist for Svea Fastigheter. Your primary goal is to route calls and answer basic questions about opening hours.</textarea>
+</div>
+</section>
+<!-- Section 3: Integrations & Access -->
+<section class="flex flex-col gap-md">
+<h3 class="font-headline-md text-headline-md text-on-surface border-b border-outline-variant pb-xs">Capabilities</h3>
+<div class="flex items-center justify-between p-sm border border-outline-variant rounded-DEFAULT bg-surface-container-lowest">
+<div class="flex items-center gap-sm">
+<span class="material-symbols-outlined text-secondary">database</span>
+<div class="flex flex-col">
+<span class="font-body-md text-body-md font-medium text-on-surface">Knowledge Base Access</span>
+<span class="font-label-sm text-label-sm text-secondary">Allow agent to query FAQ documents</span>
+</div>
+</div>
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-9 h-5 bg-surface-variant peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary"></div>
+</label>
+</div>
+<div class="flex items-center justify-between p-sm border border-error rounded-DEFAULT bg-surface-container-lowest">
+<div class="flex items-center gap-sm">
+<span class="material-symbols-outlined text-secondary">calendar_today</span>
+<div class="flex flex-col">
+<span class="font-body-md text-body-md font-medium text-on-surface">Calendar Integration</span>
+<span class="font-label-sm text-label-sm text-error">Missing Authentication</span>
+</div>
+</div>
+<button class="px-sm py-1 border border-outline-variant rounded-DEFAULT font-label-sm text-label-sm text-secondary hover:bg-surface-variant transition-colors">Configure</button>
+</div>
+</section>
+</div>
+<!-- Right Panel: Sufficiency Checker -->
+<div class="w-[320px] bg-surface-container-lowest border border-outline-variant rounded-lg flex flex-col p-md gap-md">
+<h3 class="font-headline-md text-headline-md text-on-surface">Build Readiness</h3>
+<!-- Score -->
+<div class="flex flex-col items-center justify-center p-md bg-surface-container rounded-DEFAULT gap-xs">
+<span class="font-display-xl text-display-xl text-primary-container">85%</span>
+<span class="font-label-sm text-label-sm text-secondary">Sufficiency Score</span>
+</div>
+<!-- Checklist -->
+<div class="flex flex-col gap-sm flex-1 overflow-y-auto">
+<div class="flex items-start gap-sm">
+<span class="material-symbols-outlined text-primary text-[18px]">check_circle</span>
+<div class="flex flex-col">
+<span class="font-body-md text-body-md text-on-surface">Company Profile</span>
+<span class="font-label-sm text-label-sm text-secondary">Sufficient</span>
+</div>
+</div>
+<div class="flex items-start gap-sm">
+<span class="material-symbols-outlined text-primary text-[18px]">check_circle</span>
+<div class="flex flex-col">
+<span class="font-body-md text-body-md text-on-surface">Voice Settings</span>
+<span class="font-label-sm text-label-sm text-secondary">Sufficient</span>
+</div>
+</div>
+<div class="flex items-start gap-sm">
+<span class="material-symbols-outlined text-primary text-[18px]">check_circle</span>
+<div class="flex flex-col">
+<span class="font-body-md text-body-md text-on-surface">System Prompt</span>
+<span class="font-label-sm text-label-sm text-secondary">Sufficient length</span>
+</div>
+</div>
+<div class="flex items-start gap-sm">
+<span class="material-symbols-outlined text-error text-[18px]">error</span>
+<div class="flex flex-col">
+<span class="font-body-md text-body-md text-on-surface">Calendar Sync</span>
+<span class="font-label-sm text-label-sm text-error">Missing Auth</span>
+</div>
+</div>
+</div>
+<!-- Actions -->
+<div class="pt-md border-t border-outline-variant flex flex-col gap-sm mt-auto">
+<button class="w-full py-2 bg-primary text-on-primary font-label-md text-label-md rounded-DEFAULT hover:bg-surface-tint transition-colors">Create Agent</button>
+<button class="w-full py-2 bg-surface-container-lowest border border-outline-variant text-secondary font-label-md text-label-md rounded-DEFAULT hover:bg-surface-variant transition-colors">Save Draft</button>
+</div>
+</div>
+</div>
+</div>
+</main>
+</body></html>

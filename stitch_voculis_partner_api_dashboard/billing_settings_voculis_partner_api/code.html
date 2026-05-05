@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+
+<html lang="sv"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Voculis Partner API - Billing &amp; Settings</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Monaco&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "on-secondary-fixed-variant": "#404758",
+                      "on-tertiary": "#ffffff",
+                      "on-primary": "#ffffff",
+                      "on-tertiary-fixed": "#370e00",
+                      "on-background": "#171d1c",
+                      "on-tertiary-fixed-variant": "#773215",
+                      "tertiary": "#924628",
+                      "primary-fixed-dim": "#6bd8cb",
+                      "secondary": "#575e70",
+                      "error-container": "#ffdad6",
+                      "surface-container": "#eaefed",
+                      "on-primary-fixed": "#00201d",
+                      "surface-container-highest": "#dee4e1",
+                      "secondary-fixed-dim": "#c0c6db",
+                      "on-error": "#ffffff",
+                      "surface-container-lowest": "#ffffff",
+                      "surface": "#f5faf8",
+                      "on-surface-variant": "#3d4947",
+                      "tertiary-fixed-dim": "#ffb59a",
+                      "inverse-primary": "#6bd8cb",
+                      "surface-container-high": "#e4e9e7",
+                      "background": "#f5faf8",
+                      "outline": "#6d7a77",
+                      "on-surface": "#171d1c",
+                      "inverse-surface": "#2c3130",
+                      "tertiary-fixed": "#ffdbce",
+                      "inverse-on-surface": "#edf2f0",
+                      "on-secondary-container": "#5c6274",
+                      "primary-container": "#008378",
+                      "on-primary-container": "#f4fffc",
+                      "secondary-container": "#d9dff5",
+                      "surface-tint": "#006a61",
+                      "on-error-container": "#93000a",
+                      "primary-fixed": "#89f5e7",
+                      "on-secondary-fixed": "#141b2b",
+                      "tertiary-container": "#b05e3d",
+                      "outline-variant": "#bcc9c6",
+                      "surface-container-low": "#f0f5f2",
+                      "error": "#ba1a1a",
+                      "on-secondary": "#ffffff",
+                      "on-tertiary-container": "#fffbff",
+                      "on-primary-fixed-variant": "#005049",
+                      "surface-dim": "#d6dbd9",
+                      "surface-variant": "#dee4e1",
+                      "primary": "#00685f",
+                      "surface-bright": "#f5faf8",
+                      "secondary-fixed": "#dce2f7"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.125rem",
+                      "lg": "0.25rem",
+                      "xl": "0.5rem",
+                      "full": "0.75rem"
+              },
+              "spacing": {
+                      "base": "4px",
+                      "lg": "1.5rem",
+                      "md": "1rem",
+                      "xs": "0.25rem",
+                      "sm": "0.5rem",
+                      "xl": "2rem",
+                      "gutter": "1.5rem",
+                      "margin": "2rem"
+              },
+              "fontFamily": {
+                      "label-md": [
+                              "Inter"
+                      ],
+                      "display-xl": [
+                              "Inter"
+                      ],
+                      "body-md": [
+                              "Inter"
+                      ],
+                      "headline-md": [
+                              "Inter"
+                      ],
+                      "headline-lg": [
+                              "Inter"
+                      ],
+                      "code": [
+                              "Monaco, monospace"
+                      ],
+                      "label-sm": [
+                              "Inter"
+                      ],
+                      "body-sm": [
+                              "Inter"
+                      ],
+                      "body-lg": [
+                              "Inter"
+                      ]
+              },
+              "fontSize": {
+                      "label-md": [
+                              "12px",
+                              {
+                                      "lineHeight": "16px",
+                                      "letterSpacing": "0.01em",
+                                      "fontWeight": "600"
+                              }
+                      ],
+                      "display-xl": [
+                              "30px",
+                              {
+                                      "lineHeight": "38px",
+                                      "letterSpacing": "-0.02em",
+                                      "fontWeight": "600"
+                              }
+                      ],
+                      "body-md": [
+                              "14px",
+                              {
+                                      "lineHeight": "20px",
+                                      "fontWeight": "400"
+                              }
+                      ],
+                      "headline-md": [
+                              "20px",
+                              {
+                                      "lineHeight": "28px",
+                                      "fontWeight": "600"
+                              }
+                      ],
+                      "headline-lg": [
+                              "24px",
+                              {
+                                      "lineHeight": "32px",
+                                      "letterSpacing": "-0.01em",
+                                      "fontWeight": "600"
+                              }
+                      ],
+                      "code": [
+                              "13px",
+                              {
+                                      "lineHeight": "20px",
+                                      "fontWeight": "400"
+                              }
+                      ],
+                      "label-sm": [
+                              "11px",
+                              {
+                                      "lineHeight": "14px",
+                                      "letterSpacing": "0.03em",
+                                      "fontWeight": "600"
+                              }
+                      ],
+                      "body-sm": [
+                              "13px",
+                              {
+                                      "lineHeight": "18px",
+                                      "fontWeight": "400"
+                              }
+                      ],
+                      "body-lg": [
+                              "16px",
+                              {
+                                      "lineHeight": "24px",
+                                      "fontWeight": "400"
+                              }
+                      ]
+              }
+      },
+          },
+        }
+      </script>
+</head>
+<body class="bg-background text-on-background antialiased h-screen flex overflow-hidden">
+<!-- SideNavBar -->
+<nav class="fixed left-0 top-0 h-full w-[240px] border-r border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-none z-50 flex flex-col py-4 hidden md:flex">
+<div class="px-6 mb-8">
+<h1 class="text-lg font-bold text-slate-900 dark:text-white">Voculis</h1>
+<p class="font-['Inter'] text-sm font-medium tracking-tight text-slate-500">Partner API</p>
+</div>
+<ul class="flex flex-col space-y-1 px-3 flex-grow">
+<li>
+<a class="flex items-center px-3 py-2 rounded-md font-['Inter'] text-sm font-medium tracking-tight text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/50 hover:text-slate-900 dark:hover:text-slate-100 transition-all duration-150 ease-in-out" href="#">
+<span class="material-symbols-outlined mr-3 text-[20px]">dashboard</span>
+                    Overview
+                </a>
+</li>
+<li>
+<a class="flex items-center px-3 py-2 rounded-md font-['Inter'] text-sm font-medium tracking-tight text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/50 hover:text-slate-900 dark:hover:text-slate-100 transition-all duration-150 ease-in-out" href="#">
+<span class="material-symbols-outlined mr-3 text-[20px]">description</span>
+                    Templates
+                </a>
+</li>
+<li>
+<a class="flex items-center px-3 py-2 rounded-md font-['Inter'] text-sm font-medium tracking-tight text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/50 hover:text-slate-900 dark:hover:text-slate-100 transition-all duration-150 ease-in-out" href="#">
+<span class="material-symbols-outlined mr-3 text-[20px]">business</span>
+                    Companies
+                </a>
+</li>
+<li>
+<a class="flex items-center px-3 py-2 rounded-md font-['Inter'] text-sm font-medium tracking-tight text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/50 hover:text-slate-900 dark:hover:text-slate-100 transition-all duration-150 ease-in-out" href="#">
+<span class="material-symbols-outlined mr-3 text-[20px]">construction</span>
+                    Agent Builder
+                </a>
+</li>
+<li>
+<a class="flex items-center px-3 py-2 rounded-md font-['Inter'] text-sm font-medium tracking-tight text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/50 hover:text-slate-900 dark:hover:text-slate-100 transition-all duration-150 ease-in-out" href="#">
+<span class="material-symbols-outlined mr-3 text-[20px]">smart_toy</span>
+                    Agents
+                </a>
+</li>
+<li>
+<a class="flex items-center px-3 py-2 rounded-md font-['Inter'] text-sm font-medium tracking-tight text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/50 hover:text-slate-900 dark:hover:text-slate-100 transition-all duration-150 ease-in-out" href="#">
+<span class="material-symbols-outlined mr-3 text-[20px]">api</span>
+                    Integrations
+                </a>
+</li>
+<li>
+<a class="flex items-center px-3 py-2 rounded-md font-['Inter'] text-sm font-medium tracking-tight text-teal-600 dark:text-teal-500 bg-teal-50/50 dark:bg-teal-900/10 font-semibold transition-all duration-150 ease-in-out" href="#">
+<span class="material-symbols-outlined mr-3 text-[20px]" style="font-variation-settings: 'FILL' 1;">payments</span>
+                    Billing
+                </a>
+</li>
+<li>
+<a class="flex items-center px-3 py-2 rounded-md font-['Inter'] text-sm font-medium tracking-tight text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/50 hover:text-slate-900 dark:hover:text-slate-100 transition-all duration-150 ease-in-out" href="#">
+<span class="material-symbols-outlined mr-3 text-[20px]">settings</span>
+                    Settings
+                </a>
+</li>
+</ul>
+<div class="px-6 mt-auto">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden flex-shrink-0">
+<img alt="Voculis Logo" class="w-full h-full object-cover" data-alt="A professional headshot of a business user in a neutral, modern studio setting. Clean lighting, corporate aesthetic, subtle gray background. High quality, sharp focus." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBU9ASMSlft1Kp23CFyJ1mMuxzHAb-GsR0yOtWOX6kEuUYo2MK1RIRsWna6sODp9up6vBFkT0PxJlP9jRrM1MvVRatxsU6PcMYAffQutanIlf9P9n9ZF5ijqUUc-0V-iM9PDhPFieTJiWopAnH5KmDJr0SKy0qYzSrDFtRK5bSfB4xwjaHzLkUJ7yc29Byg_b0vf4nJ-IIUTbiU6dndJNJoUyjYIrVHCYK2tGILUOtJlDRDGyZZZr279VibDj_zb2GOc_Nx4HwJzFM"/>
+</div>
+<div class="overflow-hidden">
+<p class="font-['Inter'] text-sm font-medium text-slate-900 dark:text-white truncate">Admin User</p>
+</div>
+</div>
+</div>
+</nav>
+<!-- Main Content Area -->
+<div class="flex-1 flex flex-col md:ml-[240px] h-full overflow-hidden bg-background">
+<!-- TopNavBar -->
+<header class="h-16 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-none flex justify-between items-center px-6 flex-shrink-0">
+<div class="flex items-center gap-6">
+<!-- Mobile Menu Button (hidden on md) -->
+<button class="md:hidden text-slate-500 hover:text-slate-900">
+<span class="material-symbols-outlined">menu</span>
+</button>
+<div class="hidden md:flex gap-4 h-full items-end">
+<a class="font-['Inter'] text-sm font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer transition-opacity duration-200 pb-4 px-1" href="#">Fixture</a>
+<a class="font-['Inter'] text-sm font-semibold text-teal-600 dark:text-teal-500 border-b-2 border-teal-600 cursor-pointer transition-opacity duration-200 pb-4 px-1" href="#">Live</a>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<button class="text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white cursor-pointer transition-opacity duration-200">
+<span class="material-symbols-outlined text-[20px]">notifications</span>
+</button>
+<button class="text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white cursor-pointer transition-opacity duration-200">
+<span class="material-symbols-outlined text-[20px]">help_outline</span>
+</button>
+<div class="w-8 h-8 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden md:hidden">
+<img alt="User Profile" class="w-full h-full object-cover" data-alt="A professional headshot of a business user in a neutral, modern studio setting. Clean lighting, corporate aesthetic, subtle gray background. High quality, sharp focus." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBgGOBFMuaRvi7YGmlEp5vZvHOU8wwQtOOGtUcJ1x3nUggeh2oU8zEINelnm99uspzh-SnDiTvXkEsQlh2B7RL0vfr7wJTocxkOxy-85oeYcXh5A0EYLQL315FZOkmugVBnYBo5WSU-dTMul6qGZnQCj5JWkgEVW4DleLaso8CamB2ctxDywvNcbBszfvyQpK_zHuUDXBkkZKLVupddBpgM7WphMmFSnYnoJME7ZotW5r5riNNOjQb93Okxktybg6RyccB_H6AR1Po"/>
+</div>
+</div>
+</header>
+<!-- Scrollable Content -->
+<main class="flex-1 overflow-y-auto p-6 md:p-8">
+<div class="max-w-6xl mx-auto space-y-8">
+<!-- Page Header -->
+<div>
+<h2 class="font-headline-lg text-headline-lg text-on-surface">Billing &amp; Settings</h2>
+<p class="font-body-md text-body-md text-on-surface-variant mt-1">Manage your API usage, billing records, and configuration.</p>
+</div>
+<!-- Two Column Layout for Billing / Settings -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+<!-- Left Column: Billing (Spans 2 cols on LG) -->
+<div class="lg:col-span-2 space-y-6">
+<!-- Usage Cards -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+<!-- Card 1 -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-5 shadow-sm">
+<div class="flex justify-between items-start mb-4">
+<h3 class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider">Total Calls</h3>
+<span class="material-symbols-outlined text-primary text-[20px]">call_made</span>
+</div>
+<div class="font-display-xl text-display-xl text-on-surface">12,450</div>
+<div class="mt-2 flex items-center text-primary font-body-sm text-body-sm">
+<span class="material-symbols-outlined text-[16px] mr-1">trending_up</span>
+<span>+14% this month</span>
+</div>
+</div>
+<!-- Card 2 -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-5 shadow-sm">
+<div class="flex justify-between items-start mb-4">
+<h3 class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider">Minutes Used</h3>
+<span class="material-symbols-outlined text-primary text-[20px]">schedule</span>
+</div>
+<div class="font-display-xl text-display-xl text-on-surface">3,205</div>
+<div class="mt-2 flex items-center text-primary font-body-sm text-body-sm">
+<span class="material-symbols-outlined text-[16px] mr-1">trending_up</span>
+<span>+8% this month</span>
+</div>
+</div>
+<!-- Card 3 -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-5 shadow-sm">
+<div class="flex justify-between items-start mb-4">
+<h3 class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider">Est. Cost</h3>
+<span class="material-symbols-outlined text-primary text-[20px]">payments</span>
+</div>
+<div class="font-display-xl text-display-xl text-on-surface">4 850 SEK</div>
+<div class="mt-2 flex items-center text-on-surface-variant font-body-sm text-body-sm">
+<span>Billing cycle ends in 12 days</span>
+</div>
+</div>
+</div>
+<!-- Billing Records Table -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl shadow-sm overflow-hidden flex flex-col">
+<div class="p-4 border-b border-outline-variant flex justify-between items-center bg-surface-bright">
+<h3 class="font-headline-md text-headline-md text-on-surface">Billing Records</h3>
+<div class="flex gap-2">
+<button class="px-3 py-1.5 border border-outline-variant rounded-md font-label-sm text-label-sm text-on-surface flex items-center hover:bg-surface-container transition-colors">
+<span class="material-symbols-outlined text-[16px] mr-1">filter_list</span>
+                                        Filter
+                                    </button>
+<button class="px-3 py-1.5 border border-outline-variant rounded-md font-label-sm text-label-sm text-on-surface flex items-center hover:bg-surface-container transition-colors">
+<span class="material-symbols-outlined text-[16px] mr-1">download</span>
+                                        Export CSV
+                                    </button>
+</div>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface border-b border-outline-variant">
+<th class="px-4 py-3 font-label-sm text-label-sm text-on-surface-variant">Datum</th>
+<th class="px-4 py-3 font-label-sm text-label-sm text-on-surface-variant">Typ av anrop</th>
+<th class="px-4 py-3 font-label-sm text-label-sm text-on-surface-variant text-right">Mängd</th>
+<th class="px-4 py-3 font-label-sm text-label-sm text-on-surface-variant text-right">Kostnad (SEK)</th>
+<th class="px-4 py-3 font-label-sm text-label-sm text-on-surface-variant text-center">Status</th>
+</tr>
+</thead>
+<tbody class="font-body-sm text-body-sm text-on-surface divide-y divide-outline-variant">
+<tr class="hover:bg-surface transition-colors h-12">
+<td class="px-4 py-2">2023-10-25</td>
+<td class="px-4 py-2 font-code text-code">/v1/voice/generate</td>
+<td class="px-4 py-2 text-right">45 min</td>
+<td class="px-4 py-2 text-right">135.00</td>
+<td class="px-4 py-2 text-center">
+<span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-[#e8f5e9] text-[#1b5e20]">Fakturerad</span>
+</td>
+</tr>
+<tr class="hover:bg-surface transition-colors h-12">
+<td class="px-4 py-2">2023-10-24</td>
+<td class="px-4 py-2 font-code text-code">/v1/agents/sync</td>
+<td class="px-4 py-2 text-right">1,200 req</td>
+<td class="px-4 py-2 text-right">24.00</td>
+<td class="px-4 py-2 text-center">
+<span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-[#e8f5e9] text-[#1b5e20]">Fakturerad</span>
+</td>
+</tr>
+<tr class="hover:bg-surface transition-colors h-12">
+<td class="px-4 py-2">2023-10-23</td>
+<td class="px-4 py-2 font-code text-code">/v1/voice/generate</td>
+<td class="px-4 py-2 text-right">120 min</td>
+<td class="px-4 py-2 text-right">360.00</td>
+<td class="px-4 py-2 text-center">
+<span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-[#e8f5e9] text-[#1b5e20]">Fakturerad</span>
+</td>
+</tr>
+<tr class="hover:bg-surface transition-colors h-12">
+<td class="px-4 py-2">2023-10-22</td>
+<td class="px-4 py-2 font-code text-code">/v1/templates/fetch</td>
+<td class="px-4 py-2 text-right">4,500 req</td>
+<td class="px-4 py-2 text-right">90.00</td>
+<td class="px-4 py-2 text-center">
+<span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-[#fff3e0] text-[#e65100]">Väntande</span>
+</td>
+</tr>
+<tr class="hover:bg-surface transition-colors h-12">
+<td class="px-4 py-2">2023-10-21</td>
+<td class="px-4 py-2 font-code text-code">/v1/voice/generate</td>
+<td class="px-4 py-2 text-right">30 min</td>
+<td class="px-4 py-2 text-right">90.00</td>
+<td class="px-4 py-2 text-center">
+<span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-[#fff3e0] text-[#e65100]">Väntande</span>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<!-- Right Column: Settings -->
+<div class="space-y-6">
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl shadow-sm p-5">
+<h3 class="font-headline-md text-headline-md text-on-surface mb-4">API Configuration</h3>
+<div class="space-y-5">
+<!-- Mode Toggle -->
+<div class="flex items-center justify-between p-3 bg-surface border border-outline-variant rounded-lg">
+<div>
+<p class="font-label-md text-label-md text-on-surface">API Environment</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Currently using Live endpoints</p>
+</div>
+<!-- Simple toggle visual -->
+<div class="w-11 h-6 bg-primary rounded-full relative cursor-pointer">
+<div class="absolute right-1 top-1 w-4 h-4 bg-white rounded-full shadow"></div>
+</div>
+</div>
+<!-- Base URL -->
+<div>
+<label class="block font-body-sm text-body-sm font-semibold text-on-surface mb-1">API Base URL</label>
+<div class="flex">
+<input class="flex-1 px-3 py-2 border border-outline-variant rounded-l-md font-code text-code text-on-surface bg-surface-container focus:outline-none focus:border-primary" readonly="" type="text" value="https://api.voculis.com/v1"/>
+<button class="px-3 py-2 bg-white border border-l-0 border-outline-variant rounded-r-md text-on-surface-variant hover:bg-surface-container transition-colors">
+<span class="material-symbols-outlined text-[18px]">content_copy</span>
+</button>
+</div>
+</div>
+<!-- API Key -->
+<div>
+<div class="flex justify-between items-end mb-1">
+<label class="block font-body-sm text-body-sm font-semibold text-on-surface">Live API Key</label>
+<button class="font-label-sm text-label-sm text-primary hover:underline">Rotate Key</button>
+</div>
+<div class="flex">
+<input class="flex-1 px-3 py-2 border border-outline-variant rounded-l-md font-code text-code text-on-surface bg-white focus:outline-none focus:border-primary" readonly="" type="password" value="sk_live_1234567890abcdefghijklmnopqrstuvwxyz"/>
+<button class="px-3 py-2 bg-white border border-l-0 border-outline-variant text-on-surface-variant hover:bg-surface-container transition-colors">
+<span class="material-symbols-outlined text-[18px]">visibility</span>
+</button>
+<button class="px-3 py-2 bg-white border border-l-0 border-outline-variant rounded-r-md text-on-surface-variant hover:bg-surface-container transition-colors">
+<span class="material-symbols-outlined text-[18px]">content_copy</span>
+</button>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-2 text-[11px]">Keep this key secure. Do not expose it in client-side code.</p>
+</div>
+<button class="w-full mt-4 py-2 bg-primary text-on-primary font-label-md text-label-md rounded-md hover:bg-primary-container hover:text-on-primary-container transition-colors">
+                                    Save Configuration
+                                </button>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+</div>
+</body></html>

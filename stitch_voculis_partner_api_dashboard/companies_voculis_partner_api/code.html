@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Voculis Partner API - Companies</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "on-secondary-fixed-variant": "#404758",
+                      "on-tertiary": "#ffffff",
+                      "on-primary": "#ffffff",
+                      "on-tertiary-fixed": "#370e00",
+                      "on-background": "#171d1c",
+                      "on-tertiary-fixed-variant": "#773215",
+                      "tertiary": "#924628",
+                      "primary-fixed-dim": "#6bd8cb",
+                      "secondary": "#575e70",
+                      "error-container": "#ffdad6",
+                      "surface-container": "#eaefed",
+                      "on-primary-fixed": "#00201d",
+                      "surface-container-highest": "#dee4e1",
+                      "secondary-fixed-dim": "#c0c6db",
+                      "on-error": "#ffffff",
+                      "surface-container-lowest": "#ffffff",
+                      "surface": "#f5faf8",
+                      "on-surface-variant": "#3d4947",
+                      "tertiary-fixed-dim": "#ffb59a",
+                      "inverse-primary": "#6bd8cb",
+                      "surface-container-high": "#e4e9e7",
+                      "background": "#f5faf8",
+                      "outline": "#6d7a77",
+                      "on-surface": "#171d1c",
+                      "inverse-surface": "#2c3130",
+                      "tertiary-fixed": "#ffdbce",
+                      "inverse-on-surface": "#edf2f0",
+                      "on-secondary-container": "#5c6274",
+                      "primary-container": "#008378",
+                      "on-primary-container": "#f4fffc",
+                      "secondary-container": "#d9dff5",
+                      "surface-tint": "#006a61",
+                      "on-error-container": "#93000a",
+                      "primary-fixed": "#89f5e7",
+                      "on-secondary-fixed": "#141b2b",
+                      "tertiary-container": "#b05e3d",
+                      "outline-variant": "#bcc9c6",
+                      "surface-container-low": "#f0f5f2",
+                      "error": "#ba1a1a",
+                      "on-secondary": "#ffffff",
+                      "on-tertiary-container": "#fffbff",
+                      "on-primary-fixed-variant": "#005049",
+                      "surface-dim": "#d6dbd9",
+                      "surface-variant": "#dee4e1",
+                      "primary": "#00685f",
+                      "surface-bright": "#f5faf8",
+                      "secondary-fixed": "#dce2f7"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.125rem",
+                      "lg": "0.25rem",
+                      "xl": "0.5rem",
+                      "full": "0.75rem"
+              },
+              "spacing": {
+                      "base": "4px",
+                      "lg": "1.5rem",
+                      "md": "1rem",
+                      "xs": "0.25rem",
+                      "sm": "0.5rem",
+                      "xl": "2rem",
+                      "gutter": "1.5rem",
+                      "margin": "2rem"
+              },
+              "fontFamily": {
+                      "label-md": ["Inter"],
+                      "display-xl": ["Inter"],
+                      "body-md": ["Inter"],
+                      "headline-md": ["Inter"],
+                      "headline-lg": ["Inter"],
+                      "code": ["Monaco, monospace"],
+                      "label-sm": ["Inter"],
+                      "body-sm": ["Inter"],
+                      "body-lg": ["Inter"]
+              },
+              "fontSize": {
+                      "label-md": ["12px", {"lineHeight": "16px", "letterSpacing": "0.01em", "fontWeight": "600"}],
+                      "display-xl": ["30px", {"lineHeight": "38px", "letterSpacing": "-0.02em", "fontWeight": "600"}],
+                      "body-md": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                      "headline-md": ["20px", {"lineHeight": "28px", "fontWeight": "600"}],
+                      "headline-lg": ["24px", {"lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+                      "code": ["13px", {"lineHeight": "20px", "fontWeight": "400"}],
+                      "label-sm": ["11px", {"lineHeight": "14px", "letterSpacing": "0.03em", "fontWeight": "600"}],
+                      "body-sm": ["13px", {"lineHeight": "18px", "fontWeight": "400"}],
+                      "body-lg": ["16px", {"lineHeight": "24px", "fontWeight": "400"}]
+              }
+            }
+          }
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .material-symbols-outlined[data-weight="fill"] {
+            font-variation-settings: 'FILL' 1;
+        }
+    </style>
+</head>
+<body class="bg-background text-on-background font-body-md antialiased flex h-screen overflow-hidden">
+<!-- SideNavBar -->
+<nav class="bg-white dark:bg-slate-900 fixed left-0 top-0 h-full w-[240px] border-r border-slate-200 dark:border-slate-800 shadow-none z-50 flex flex-col py-4">
+<div class="px-6 mb-8 flex items-center gap-3">
+<div class="w-8 h-8 rounded bg-teal-600 flex items-center justify-center text-white font-bold text-lg">V</div>
+<div>
+<h1 class="text-lg font-bold text-slate-900 dark:text-white leading-tight">Voculis</h1>
+<p class="text-xs text-slate-500">Partner API</p>
+</div>
+</div>
+<div class="flex-1 overflow-y-auto px-3 space-y-1">
+<a class="flex items-center gap-3 px-3 py-2 rounded-md transition-all duration-150 ease-in-out text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/50 hover:text-slate-900 dark:hover:text-slate-100 font-['Inter'] text-sm font-medium tracking-tight" href="#">
+<span class="material-symbols-outlined text-[20px]">dashboard</span>
+<span>Overview</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-md transition-all duration-150 ease-in-out text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/50 hover:text-slate-900 dark:hover:text-slate-100 font-['Inter'] text-sm font-medium tracking-tight" href="#">
+<span class="material-symbols-outlined text-[20px]">description</span>
+<span>Templates</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-md transition-all duration-150 ease-in-out text-teal-600 dark:text-teal-500 bg-teal-50/50 dark:bg-teal-900/10 font-semibold tracking-tight" href="#">
+<span class="material-symbols-outlined text-[20px]" data-weight="fill">business</span>
+<span>Companies</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-md transition-all duration-150 ease-in-out text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/50 hover:text-slate-900 dark:hover:text-slate-100 font-['Inter'] text-sm font-medium tracking-tight" href="#">
+<span class="material-symbols-outlined text-[20px]">construction</span>
+<span>Agent Builder</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-md transition-all duration-150 ease-in-out text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/50 hover:text-slate-900 dark:hover:text-slate-100 font-['Inter'] text-sm font-medium tracking-tight" href="#">
+<span class="material-symbols-outlined text-[20px]">smart_toy</span>
+<span>Agents</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-md transition-all duration-150 ease-in-out text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/50 hover:text-slate-900 dark:hover:text-slate-100 font-['Inter'] text-sm font-medium tracking-tight" href="#">
+<span class="material-symbols-outlined text-[20px]">api</span>
+<span>Integrations</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-md transition-all duration-150 ease-in-out text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/50 hover:text-slate-900 dark:hover:text-slate-100 font-['Inter'] text-sm font-medium tracking-tight" href="#">
+<span class="material-symbols-outlined text-[20px]">payments</span>
+<span>Billing</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-md transition-all duration-150 ease-in-out text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/50 hover:text-slate-900 dark:hover:text-slate-100 font-['Inter'] text-sm font-medium tracking-tight" href="#">
+<span class="material-symbols-outlined text-[20px]">settings</span>
+<span>Settings</span>
+</a>
+</div>
+</nav>
+<!-- TopNavBar & Main Content Wrapper -->
+<div class="ml-[240px] flex-1 flex flex-col h-screen">
+<!-- TopNavBar -->
+<header class="bg-white dark:bg-slate-900 fixed top-0 right-0 left-[240px] h-16 border-b border-slate-200 dark:border-slate-800 shadow-none z-40 flex justify-between items-center px-6">
+<div class="flex items-center gap-6">
+<!-- Navigation Links -->
+<div class="flex gap-4 h-16">
+<a class="flex items-center px-1 font-['Inter'] text-sm font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer transition-opacity duration-200" href="#">Fixture</a>
+<a class="flex items-center px-1 font-['Inter'] text-sm font-semibold text-teal-600 dark:text-teal-500 border-b-2 border-teal-600 cursor-pointer transition-opacity duration-200" href="#">Live</a>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<!-- Search -->
+<div class="relative hidden md:block">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-[18px]">search</span>
+<input class="pl-9 pr-4 py-1.5 bg-slate-50 border border-slate-200 rounded-md text-sm focus:outline-none focus:ring-1 focus:ring-teal-600 focus:border-teal-600 w-64" placeholder="Search resources..." type="text"/>
+</div>
+<!-- Trailing Actions -->
+<div class="flex items-center gap-2 text-slate-500">
+<button class="p-1.5 hover:bg-slate-100 rounded-md transition-colors"><span class="material-symbols-outlined text-[20px]">notifications</span></button>
+<button class="p-1.5 hover:bg-slate-100 rounded-md transition-colors"><span class="material-symbols-outlined text-[20px]">help_outline</span></button>
+</div>
+<!-- Profile -->
+<div class="w-8 h-8 rounded-full bg-slate-200 flex items-center justify-center overflow-hidden border border-slate-300 ml-2">
+<img alt="User Profile" class="w-full h-full object-cover" data-alt="A close up portrait of a professional man in a modern corporate setting. He has a neutral expression, short dark hair, and is wearing a crisp blue dress shirt. The lighting is bright and even, creating a clean, trustworthy aesthetic suitable for a high-end B2B software platform profile avatar. The background is a soft, out-of-focus office environment." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDbn1iDBrz6LLD2WwtG3NvSnqVQBfLMrmr_Tq-ECEI78OPIB6MKYmC2VPHDfbh89BX59NCdgpS6MsCuebfv4JB0IAwl4Nd8qgydZmREjLxtzoGORPH_OqSfkl-MSKg3wv0E-l21NwBOJDOPpNlY5Tre6aVK8GpJ5WcAeCYYY6JhZh-HQeW8yg1ceRtSvREIx75-XJA1Ao_IFSUeAF9_u3coR7XQyDhIdOhezdgTJLkorC0MroPEh03mb4vm0tCBR7EQVv4tChIedVw"/>
+</div>
+</div>
+</header>
+<!-- Main Content Canvas -->
+<main class="flex-1 mt-16 p-6 overflow-y-auto bg-surface flex gap-6">
+<!-- Left Panel: Company List (Master) -->
+<div class="w-1/3 min-w-[320px] max-w-[400px] flex flex-col gap-4">
+<div class="flex justify-between items-center">
+<h2 class="font-headline-md text-on-surface">Companies</h2>
+<button class="bg-primary text-on-primary px-3 py-1.5 rounded text-sm font-medium hover:bg-surface-tint transition-colors flex items-center gap-1">
+<span class="material-symbols-outlined text-[18px]">add</span>
+                        New
+                    </button>
+</div>
+<!-- Search -->
+<div class="relative">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-[18px]">search</span>
+<input class="w-full pl-9 pr-4 py-2 bg-surface-container-lowest border border-surface-variant rounded-md font-body-sm text-on-surface focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary" placeholder="Search companies..." type="text"/>
+</div>
+<!-- List -->
+<div class="flex-1 bg-surface-container-lowest border border-surface-variant rounded-lg overflow-y-auto">
+<div class="p-4 border-b border-surface-variant hover:bg-surface-container-low cursor-pointer transition-colors border-l-4 border-l-primary bg-surface-container-low">
+<div class="flex justify-between items-start mb-1">
+<span class="font-label-md text-on-surface">Svea Fastigheter</span>
+<span class="text-[10px] font-semibold tracking-wider uppercase px-2 py-0.5 rounded bg-surface-variant text-on-surface-variant">Real Estate</span>
+</div>
+<div class="flex items-center gap-4 text-outline font-body-sm">
+<span class="flex items-center gap-1"><span class="material-symbols-outlined text-[14px]">location_on</span> Stockholm, SE</span>
+<span class="flex items-center gap-1"><span class="material-symbols-outlined text-[14px]">smart_toy</span> 3 Agents</span>
+</div>
+</div>
+<div class="p-4 border-b border-surface-variant hover:bg-surface-container-low cursor-pointer transition-colors">
+<div class="flex justify-between items-start mb-1">
+<span class="font-label-md text-on-surface">Nordic Tech Group</span>
+<span class="text-[10px] font-semibold tracking-wider uppercase px-2 py-0.5 rounded bg-surface-variant text-on-surface-variant">Software</span>
+</div>
+<div class="flex items-center gap-4 text-outline font-body-sm">
+<span class="flex items-center gap-1"><span class="material-symbols-outlined text-[14px]">location_on</span> Oslo, NO</span>
+<span class="flex items-center gap-1"><span class="material-symbols-outlined text-[14px]">smart_toy</span> 12 Agents</span>
+</div>
+</div>
+<div class="p-4 border-b border-surface-variant hover:bg-surface-container-low cursor-pointer transition-colors">
+<div class="flex justify-between items-start mb-1">
+<span class="font-label-md text-on-surface">Baltic Logistics</span>
+<span class="text-[10px] font-semibold tracking-wider uppercase px-2 py-0.5 rounded bg-surface-variant text-on-surface-variant">Transport</span>
+</div>
+<div class="flex items-center gap-4 text-outline font-body-sm">
+<span class="flex items-center gap-1"><span class="material-symbols-outlined text-[14px]">location_on</span> Tallinn, EE</span>
+<span class="flex items-center gap-1"><span class="material-symbols-outlined text-[14px]">smart_toy</span> 5 Agents</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Right Panel: Detail / Form (Detail) -->
+<div class="flex-1 flex flex-col gap-6 overflow-y-auto">
+<!-- Detail Header (Svea Fastigheter selected) -->
+<div class="bg-surface-container-lowest border border-surface-variant rounded-lg p-6">
+<div class="flex justify-between items-start mb-6">
+<div>
+<div class="flex items-center gap-3 mb-2">
+<div class="w-12 h-12 rounded bg-surface-variant flex items-center justify-center text-on-surface-variant font-bold text-xl">
+                                    SF
+                                </div>
+<div>
+<h1 class="font-headline-lg text-on-surface">Svea Fastigheter</h1>
+<div class="flex items-center gap-2 mt-1">
+<a class="font-body-sm text-primary hover:underline flex items-center gap-1" href="https://sveafastigheter.se"><span class="material-symbols-outlined text-[14px]">link</span> sveafastigheter.se</a>
+<span class="text-outline text-xs">•</span>
+<span class="font-body-sm text-outline">Real Estate</span>
+</div>
+</div>
+</div>
+</div>
+<div class="flex gap-2">
+<button class="px-3 py-1.5 border border-surface-variant rounded text-on-surface font-label-md hover:bg-surface-container-low transition-colors">Edit</button>
+<span class="px-2.5 py-1 rounded bg-[#E6F4F1] text-[#00685f] font-label-sm border border-[#b2dfdb] flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">check_circle</span> Active Billing
+                            </span>
+</div>
+</div>
+<div class="grid grid-cols-3 gap-6">
+<div>
+<span class="block font-label-sm text-outline mb-1 uppercase tracking-wider">Location</span>
+<span class="font-body-md text-on-surface flex items-center gap-1"><span class="material-symbols-outlined text-[16px] text-outline">location_on</span> Stockholm, Sweden</span>
+</div>
+<div>
+<span class="block font-label-sm text-outline mb-1 uppercase tracking-wider">Contact</span>
+<span class="font-body-md text-on-surface flex items-center gap-1"><span class="material-symbols-outlined text-[16px] text-outline">mail</span> info@sveafastigheter.se</span>
+<span class="font-body-md text-on-surface flex items-center gap-1 mt-1"><span class="material-symbols-outlined text-[16px] text-outline">call</span> +46 8 123 45 67</span>
+</div>
+<div>
+<span class="block font-label-sm text-outline mb-1 uppercase tracking-wider">Description</span>
+<p class="font-body-sm text-on-surface-variant">Leading commercial real estate manager in the Nordic region, focusing on sustainable development.</p>
+</div>
+</div>
+</div>
+<!-- Linked Agents Bento -->
+<div>
+<div class="flex justify-between items-center mb-4">
+<h3 class="font-headline-md text-on-surface">Linked Agents</h3>
+<button class="text-primary font-label-md hover:underline flex items-center gap-1">Manage Links <span class="material-symbols-outlined text-[16px]">arrow_forward</span></button>
+</div>
+<div class="grid grid-cols-2 gap-4">
+<!-- Agent Card -->
+<div class="bg-surface-container-lowest border border-surface-variant rounded-lg p-4 hover:border-primary transition-colors cursor-pointer group">
+<div class="flex justify-between items-start mb-3">
+<div class="flex items-center gap-2">
+<div class="w-8 h-8 rounded bg-primary/10 flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[18px]">support_agent</span>
+</div>
+<div>
+<h4 class="font-label-md text-on-surface group-hover:text-primary transition-colors">Tenant Support Bot</h4>
+<span class="font-body-sm text-outline">v2.1.0</span>
+</div>
+</div>
+<span class="w-2 h-2 rounded-full bg-[#00685f]"></span>
+</div>
+<div class="flex justify-between items-end">
+<div class="font-body-sm text-on-surface-variant">
+<span class="block text-xs text-outline mb-0.5">Last Sync</span>
+                                    Today, 14:32
+                                </div>
+<div class="font-body-sm text-on-surface-variant text-right">
+<span class="block text-xs text-outline mb-0.5">Requests (24h)</span>
+                                    1,245
+                                </div>
+</div>
+</div>
+<!-- Agent Card -->
+<div class="bg-surface-container-lowest border border-surface-variant rounded-lg p-4 hover:border-primary transition-colors cursor-pointer group">
+<div class="flex justify-between items-start mb-3">
+<div class="flex items-center gap-2">
+<div class="w-8 h-8 rounded bg-primary/10 flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[18px]">build</span>
+</div>
+<div>
+<h4 class="font-label-md text-on-surface group-hover:text-primary transition-colors">Maintenance Dispatch</h4>
+<span class="font-body-sm text-outline">v1.4.2</span>
+</div>
+</div>
+<span class="w-2 h-2 rounded-full bg-[#00685f]"></span>
+</div>
+<div class="flex justify-between items-end">
+<div class="font-body-sm text-on-surface-variant">
+<span class="block text-xs text-outline mb-0.5">Last Sync</span>
+                                    Today, 12:15
+                                </div>
+<div class="font-body-sm text-on-surface-variant text-right">
+<span class="block text-xs text-outline mb-0.5">Requests (24h)</span>
+                                    432
+                                </div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+</div>
+</body></html>

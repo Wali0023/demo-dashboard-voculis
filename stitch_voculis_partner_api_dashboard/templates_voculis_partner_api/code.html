@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Templates - Voculis Partner API</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-secondary-fixed-variant": "#404758",
+                        "on-tertiary": "#ffffff",
+                        "on-primary": "#ffffff",
+                        "on-tertiary-fixed": "#370e00",
+                        "on-background": "#171d1c",
+                        "on-tertiary-fixed-variant": "#773215",
+                        "tertiary": "#924628",
+                        "primary-fixed-dim": "#6bd8cb",
+                        "secondary": "#575e70",
+                        "error-container": "#ffdad6",
+                        "surface-container": "#eaefed",
+                        "on-primary-fixed": "#00201d",
+                        "surface-container-highest": "#dee4e1",
+                        "secondary-fixed-dim": "#c0c6db",
+                        "on-error": "#ffffff",
+                        "surface-container-lowest": "#ffffff",
+                        "surface": "#f5faf8",
+                        "on-surface-variant": "#3d4947",
+                        "tertiary-fixed-dim": "#ffb59a",
+                        "inverse-primary": "#6bd8cb",
+                        "surface-container-high": "#e4e9e7",
+                        "background": "#f5faf8",
+                        "outline": "#6d7a77",
+                        "on-surface": "#171d1c",
+                        "inverse-surface": "#2c3130",
+                        "tertiary-fixed": "#ffdbce",
+                        "inverse-on-surface": "#edf2f0",
+                        "on-secondary-container": "#5c6274",
+                        "primary-container": "#008378",
+                        "on-primary-container": "#f4fffc",
+                        "secondary-container": "#d9dff5",
+                        "surface-tint": "#006a61",
+                        "on-error-container": "#93000a",
+                        "primary-fixed": "#89f5e7",
+                        "on-secondary-fixed": "#141b2b",
+                        "tertiary-container": "#b05e3d",
+                        "outline-variant": "#bcc9c6",
+                        "surface-container-low": "#f0f5f2",
+                        "error": "#ba1a1a",
+                        "on-secondary": "#ffffff",
+                        "on-tertiary-container": "#fffbff",
+                        "on-primary-fixed-variant": "#005049",
+                        "surface-dim": "#d6dbd9",
+                        "surface-variant": "#dee4e1",
+                        "primary": "#00685f",
+                        "surface-bright": "#f5faf8",
+                        "secondary-fixed": "#dce2f7"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "spacing": {
+                        "base": "4px",
+                        "lg": "1.5rem",
+                        "md": "1rem",
+                        "xs": "0.25rem",
+                        "sm": "0.5rem",
+                        "xl": "2rem",
+                        "gutter": "1.5rem",
+                        "margin": "2rem"
+                    },
+                    "fontFamily": {
+                        "label-md": ["Inter"],
+                        "display-xl": ["Inter"],
+                        "body-md": ["Inter"],
+                        "headline-md": ["Inter"],
+                        "headline-lg": ["Inter"],
+                        "code": ["Monaco", "monospace"],
+                        "label-sm": ["Inter"],
+                        "body-sm": ["Inter"],
+                        "body-lg": ["Inter"]
+                    },
+                    "fontSize": {
+                        "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.01em", "fontWeight": "600" }],
+                        "display-xl": ["30px", { "lineHeight": "38px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+                        "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+                        "headline-md": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
+                        "headline-lg": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+                        "code": ["13px", { "lineHeight": "20px", "fontWeight": "400" }],
+                        "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.03em", "fontWeight": "600" }],
+                        "body-sm": ["13px", { "lineHeight": "18px", "fontWeight": "400" }],
+                        "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style type="text/tailwindcss">
+        @layer utilities {
+            .material-symbols-outlined {
+                font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            }
+            .material-symbols-outlined[data-weight="fill"] {
+                font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            }
+        }
+    </style>
+</head>
+<body class="bg-background text-on-background min-h-screen font-body-md antialiased overflow-hidden">
+<!-- SideNavBar -->
+<nav class="fixed left-0 top-0 h-full w-[240px] border-r bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 shadow-none flex flex-col h-full py-4 z-50">
+<div class="px-6 mb-8">
+<h1 class="text-lg font-bold text-slate-900 dark:text-white">Voculis</h1>
+<p class="font-['Inter'] text-sm font-medium tracking-tight text-slate-500 dark:text-slate-400 mt-1">Partner API</p>
+</div>
+<div class="flex-1 overflow-y-auto px-4 space-y-1">
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg font-['Inter'] text-sm font-medium tracking-tight text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/50 hover:text-slate-900 dark:hover:text-slate-100 transition-all duration-150 ease-in-out" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="dashboard">dashboard</span>
+                Overview
+            </a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg font-['Inter'] text-sm font-medium tracking-tight text-teal-600 dark:text-teal-500 bg-teal-50/50 dark:bg-teal-900/10 font-semibold transition-all duration-150 ease-in-out" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="description" data-weight="fill">description</span>
+                Templates
+            </a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg font-['Inter'] text-sm font-medium tracking-tight text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/50 hover:text-slate-900 dark:hover:text-slate-100 transition-all duration-150 ease-in-out" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="business">business</span>
+                Companies
+            </a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg font-['Inter'] text-sm font-medium tracking-tight text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/50 hover:text-slate-900 dark:hover:text-slate-100 transition-all duration-150 ease-in-out" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="construction">construction</span>
+                Agent Builder
+            </a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg font-['Inter'] text-sm font-medium tracking-tight text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/50 hover:text-slate-900 dark:hover:text-slate-100 transition-all duration-150 ease-in-out" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="smart_toy">smart_toy</span>
+                Agents
+            </a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg font-['Inter'] text-sm font-medium tracking-tight text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/50 hover:text-slate-900 dark:hover:text-slate-100 transition-all duration-150 ease-in-out" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="api">api</span>
+                Integrations
+            </a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg font-['Inter'] text-sm font-medium tracking-tight text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/50 hover:text-slate-900 dark:hover:text-slate-100 transition-all duration-150 ease-in-out" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="payments">payments</span>
+                Billing
+            </a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg font-['Inter'] text-sm font-medium tracking-tight text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/50 hover:text-slate-900 dark:hover:text-slate-100 transition-all duration-150 ease-in-out" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="settings">settings</span>
+                Settings
+            </a>
+</div>
+</nav>
+<!-- TopNavBar -->
+<header class="fixed top-0 right-0 left-[240px] h-16 border-b z-40 bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 shadow-none flex justify-between items-center px-6">
+<div class="flex items-center gap-6 h-full">
+<h2 class="hidden">Voculis Partner API</h2>
+<div class="flex h-full gap-6">
+<button class="font-['Inter'] text-sm font-semibold h-full flex items-center text-teal-600 dark:text-teal-500 border-b-2 border-teal-600 cursor-pointer transition-opacity duration-200">Fixture</button>
+<button class="font-['Inter'] text-sm font-semibold h-full flex items-center text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer transition-opacity duration-200">Live</button>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<button class="text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-opacity duration-200 flex items-center justify-center p-2 rounded-full hover:bg-slate-50 dark:hover:bg-slate-800">
+<span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+</button>
+<button class="text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-opacity duration-200 flex items-center justify-center p-2 rounded-full hover:bg-slate-50 dark:hover:bg-slate-800">
+<span class="material-symbols-outlined" data-icon="help_outline">help_outline</span>
+</button>
+<div class="w-8 h-8 rounded-full bg-surface-container-highest border border-outline-variant overflow-hidden ml-2 cursor-pointer">
+<img alt="User Profile" class="w-full h-full object-cover" data-alt="A close-up, highly detailed portrait of a confident professional man in a modern office environment. The lighting is bright and even, reflecting a clean, corporate light-mode aesthetic with cool tones. The subject is wearing a neat button-down shirt, exuding a sense of reliable expertise suited for a B2B platform profile picture." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCYPuyc6rWjP7JH4etSL-SKeYRiBp1hUmld6oI-2FhdXdhlWV4r2HpyTLYq-DsEBaHWngJJ53zF3GvR_0TC7qb1ZErXqZ1hP7Hmo68fU9MOIMuYjNM6MPP2iv-7seH9AVNFWtv6T6RC5M3St4iwPkSaELdgEj5vqhOZofbeLqDNEir2Bo3dyOB3ftex9oWi73ieMOk2gr2eHTEsim0r_vPyNrzltA-GQ3RuhgPqJ6xDqXnhBAkwabc8xt5NOlt9rNiruVG_W9dhxpY"/>
+</div>
+</div>
+</header>
+<!-- Main Content Area -->
+<main class="ml-[240px] mt-16 h-[calc(100vh-4rem)] flex overflow-hidden">
+<!-- List Panel (Table) -->
+<div class="flex-1 flex flex-col h-full overflow-hidden bg-surface-container-lowest">
+<div class="p-6 border-b border-surface-variant shrink-0 flex justify-between items-center">
+<div>
+<h2 class="font-headline-lg text-headline-lg text-on-surface">Agent Templates</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">Select a pre-configured template to deploy or customize for new companies.</p>
+</div>
+<div class="flex gap-3">
+<div class="relative">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-[18px]">search</span>
+<input class="pl-9 pr-4 py-2 bg-surface rounded-md border border-outline-variant font-body-sm text-body-sm text-on-surface focus:border-primary focus:ring-1 focus:ring-primary w-64 outline-none transition-colors" placeholder="Search templates..." type="text"/>
+</div>
+<button class="px-4 py-2 bg-primary text-on-primary rounded-md font-label-md text-label-md hover:bg-surface-tint transition-colors flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px]">add</span>
+                        New Template
+                    </button>
+</div>
+</div>
+<div class="flex-1 overflow-auto">
+<table class="w-full text-left border-collapse min-w-max">
+<thead class="sticky top-0 bg-surface-bright border-b border-surface-variant z-10">
+<tr>
+<th class="px-6 py-3 font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider font-semibold">Name</th>
+<th class="px-6 py-3 font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider font-semibold">Source</th>
+<th class="px-6 py-3 font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider font-semibold">Language</th>
+<th class="px-6 py-3 font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider font-semibold">Required Fields</th>
+<th class="px-6 py-3 font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider font-semibold">Last Updated</th>
+<th class="px-6 py-3"></th>
+</tr>
+</thead>
+<tbody class="font-body-sm text-body-sm text-on-surface">
+<tr class="h-[48px] border-b border-surface-variant bg-surface-container-low hover:bg-surface-container transition-colors cursor-pointer relative after:absolute after:inset-y-0 after:left-0 after:w-1 after:bg-primary">
+<td class="px-6 py-3 font-medium flex items-center gap-3 h-[48px]">
+<span class="material-symbols-outlined text-outline text-[20px]">record_voice_over</span>
+                                Swedish Receptionist
+                            </td>
+<td class="px-6 py-3">
+<span class="inline-flex items-center px-2 py-0.5 rounded-sm bg-secondary-container text-on-secondary-container font-label-sm text-[10px] font-semibold">Partner</span>
+</td>
+<td class="px-6 py-3">Swedish</td>
+<td class="px-6 py-3">12 Fields</td>
+<td class="px-6 py-3 text-on-surface-variant">Oct 24, 2023</td>
+<td class="px-6 py-3 text-right">
+<button class="text-outline hover:text-on-surface"><span class="material-symbols-outlined text-[18px]">more_vert</span></button>
+</td>
+</tr>
+<tr class="h-[48px] border-b border-surface-variant hover:bg-surface-container-low transition-colors cursor-pointer">
+<td class="px-6 py-3 font-medium flex items-center gap-3 h-[48px]">
+<span class="material-symbols-outlined text-outline text-[20px]">support_agent</span>
+                                Customer Support
+                            </td>
+<td class="px-6 py-3">
+<span class="inline-flex items-center px-2 py-0.5 rounded-sm bg-surface-variant text-on-surface-variant font-label-sm text-[10px] font-semibold">Global</span>
+</td>
+<td class="px-6 py-3">English</td>
+<td class="px-6 py-3">8 Fields</td>
+<td class="px-6 py-3 text-on-surface-variant">Oct 22, 2023</td>
+<td class="px-6 py-3 text-right">
+<button class="text-outline hover:text-on-surface"><span class="material-symbols-outlined text-[18px]">more_vert</span></button>
+</td>
+</tr>
+<tr class="h-[48px] border-b border-surface-variant hover:bg-surface-container-low transition-colors cursor-pointer">
+<td class="px-6 py-3 font-medium flex items-center gap-3 h-[48px]">
+<span class="material-symbols-outlined text-outline text-[20px]">calendar_month</span>
+                                Booking Agent
+                            </td>
+<td class="px-6 py-3">
+<span class="inline-flex items-center px-2 py-0.5 rounded-sm bg-surface-variant text-on-surface-variant font-label-sm text-[10px] font-semibold">Global</span>
+</td>
+<td class="px-6 py-3">English</td>
+<td class="px-6 py-3">15 Fields</td>
+<td class="px-6 py-3 text-on-surface-variant">Oct 20, 2023</td>
+<td class="px-6 py-3 text-right">
+<button class="text-outline hover:text-on-surface"><span class="material-symbols-outlined text-[18px]">more_vert</span></button>
+</td>
+</tr>
+<tr class="h-[48px] border-b border-surface-variant hover:bg-surface-container-low transition-colors cursor-pointer">
+<td class="px-6 py-3 font-medium flex items-center gap-3 h-[48px]">
+<span class="material-symbols-outlined text-outline text-[20px]">sell</span>
+                                Outbound Sales
+                            </td>
+<td class="px-6 py-3">
+<span class="inline-flex items-center px-2 py-0.5 rounded-sm bg-surface-variant text-on-surface-variant font-label-sm text-[10px] font-semibold">Global</span>
+</td>
+<td class="px-6 py-3">English</td>
+<td class="px-6 py-3">6 Fields</td>
+<td class="px-6 py-3 text-on-surface-variant">Oct 18, 2023</td>
+<td class="px-6 py-3 text-right">
+<button class="text-outline hover:text-on-surface"><span class="material-symbols-outlined text-[18px]">more_vert</span></button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<!-- Detail Panel (Side Drawer) -->
+<div class="w-[420px] shrink-0 border-l border-surface-variant bg-surface-container-lowest flex flex-col h-full shadow-[-4px_0_12px_rgba(0,0,0,0.02)]">
+<div class="p-6 border-b border-surface-variant flex justify-between items-start">
+<div>
+<div class="flex items-center gap-2 mb-1">
+<span class="inline-flex items-center px-2 py-0.5 rounded-sm bg-secondary-container text-on-secondary-container font-label-sm text-[10px] font-semibold">Partner Template</span>
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-sm bg-surface-container text-on-surface font-label-sm text-[10px] font-semibold">
+<span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
+                            Active
+                        </span>
+</div>
+<h3 class="font-headline-md text-headline-md text-on-surface mt-2">Swedish Receptionist</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">Handles inbound calls, routes to departments, and takes basic messages.</p>
+</div>
+<button class="text-outline hover:text-on-surface p-1 rounded-md hover:bg-surface-container-low transition-colors">
+<span class="material-symbols-outlined">close</span>
+</button>
+</div>
+<div class="flex-1 overflow-y-auto p-6 space-y-6">
+<!-- Group: Company Info -->
+<div class="space-y-3">
+<div class="flex items-center gap-2 border-b border-surface-variant pb-2">
+<span class="material-symbols-outlined text-outline text-[18px]">business</span>
+<h4 class="font-label-md text-label-md text-on-surface">Company Info Requirements</h4>
+</div>
+<ul class="space-y-2">
+<li class="flex items-start justify-between bg-surface-container-low p-3 rounded-md border border-surface-variant">
+<div>
+<span class="font-label-sm text-label-sm text-on-surface block mb-0.5">company_name</span>
+<span class="font-body-sm text-[12px] text-on-surface-variant">Exact legal name for greetings.</span>
+</div>
+<span class="text-[10px] font-label-md text-error px-1.5 py-0.5 bg-error-container/30 rounded text-error">Required</span>
+</li>
+<li class="flex items-start justify-between bg-surface-container-low p-3 rounded-md border border-surface-variant">
+<div>
+<span class="font-label-sm text-label-sm text-on-surface block mb-0.5">office_hours</span>
+<span class="font-body-sm text-[12px] text-on-surface-variant">Timezone-aware opening schedule.</span>
+</div>
+<span class="text-[10px] font-label-md px-1.5 py-0.5 bg-surface-variant text-on-surface-variant rounded">Optional</span>
+</li>
+</ul>
+</div>
+<!-- Group: Agent Behavior -->
+<div class="space-y-3">
+<div class="flex items-center gap-2 border-b border-surface-variant pb-2">
+<span class="material-symbols-outlined text-outline text-[18px]">psychology</span>
+<h4 class="font-label-md text-label-md text-on-surface">Agent Behavior</h4>
+</div>
+<ul class="space-y-2">
+<li class="flex items-start justify-between bg-surface-container-low p-3 rounded-md border border-surface-variant">
+<div>
+<span class="font-label-sm text-label-sm text-on-surface block mb-0.5">fallback_number</span>
+<span class="font-body-sm text-[12px] text-on-surface-variant">Routing destination if AI cannot resolve.</span>
+</div>
+<span class="text-[10px] font-label-md text-error px-1.5 py-0.5 bg-error-container/30 rounded text-error">Required</span>
+</li>
+<li class="flex items-start justify-between bg-surface-container-low p-3 rounded-md border border-surface-variant">
+<div>
+<span class="font-label-sm text-label-sm text-on-surface block mb-0.5">greeting_script</span>
+<span class="font-body-sm text-[12px] text-on-surface-variant">Initial phrase spoken when picking up.</span>
+</div>
+<span class="text-[10px] font-label-md text-error px-1.5 py-0.5 bg-error-container/30 rounded text-error">Required</span>
+</li>
+</ul>
+</div>
+<!-- Group: Voice -->
+<div class="space-y-3">
+<div class="flex items-center gap-2 border-b border-surface-variant pb-2">
+<span class="material-symbols-outlined text-outline text-[18px]">spatial_audio_off</span>
+<h4 class="font-label-md text-label-md text-on-surface">Voice Configuration</h4>
+</div>
+<div class="bg-surface-container-low p-4 rounded-md border border-surface-variant flex items-center justify-between">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center font-bold">
+                                A
+                            </div>
+<div>
+<p class="font-label-md text-label-md text-on-surface">Alva</p>
+<p class="font-body-sm text-[12px] text-on-surface-variant">ElevenLabs • Swedish (SE)</p>
+</div>
+</div>
+<button class="text-primary hover:text-surface-tint font-label-md text-label-md">Edit</button>
+</div>
+</div>
+<!-- Group: Integrations -->
+<div class="space-y-3">
+<div class="flex items-center gap-2 border-b border-surface-variant pb-2">
+<span class="material-symbols-outlined text-outline text-[18px]">api</span>
+<h4 class="font-label-md text-label-md text-on-surface">Integrations</h4>
+</div>
+<div class="space-y-2">
+<div class="flex items-center gap-3 p-3 rounded-md border border-surface-variant bg-surface-container-lowest">
+<div class="w-8 h-8 rounded-md bg-surface-variant flex items-center justify-center">
+<span class="material-symbols-outlined text-on-surface-variant text-[16px]">webhook</span>
+</div>
+<div class="flex-1">
+<p class="font-label-sm text-label-sm text-on-surface">Call Summary Webhook</p>
+<p class="font-body-sm text-[11px] text-on-surface-variant">Sends transcript post-call</p>
+</div>
+<span class="material-symbols-outlined text-primary text-[18px]">check_circle</span>
+</div>
+<div class="flex items-center gap-3 p-3 rounded-md border border-surface-variant bg-surface-container-lowest opacity-60">
+<div class="w-8 h-8 rounded-md bg-surface-variant flex items-center justify-center">
+<span class="material-symbols-outlined text-on-surface-variant text-[16px]">calendar_month</span>
+</div>
+<div class="flex-1">
+<p class="font-label-sm text-label-sm text-on-surface">Calendar Sync</p>
+<p class="font-body-sm text-[11px] text-on-surface-variant">Not configured in template</p>
+</div>
+<span class="material-symbols-outlined text-outline text-[18px]">add_circle</span>
+</div>
+</div>
+</div>
+</div>
+<div class="p-6 border-t border-surface-variant bg-surface-bright flex gap-3">
+<button class="flex-1 px-4 py-2 bg-white border border-surface-variant text-on-surface rounded-md font-label-md text-label-md hover:bg-surface-container-lowest transition-colors shadow-sm">Duplicate</button>
+<button class="flex-1 px-4 py-2 bg-primary text-on-primary rounded-md font-label-md text-label-md hover:bg-surface-tint transition-colors shadow-sm">Deploy Template</button>
+</div>
+</div>
+</main>
+</body></html>

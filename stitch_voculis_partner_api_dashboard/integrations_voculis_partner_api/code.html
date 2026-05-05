@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Voculis - Integrations</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Monaco&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-secondary-fixed-variant": "#404758",
+                        "on-tertiary": "#ffffff",
+                        "on-primary": "#ffffff",
+                        "on-tertiary-fixed": "#370e00",
+                        "on-background": "#171d1c",
+                        "on-tertiary-fixed-variant": "#773215",
+                        "tertiary": "#924628",
+                        "primary-fixed-dim": "#6bd8cb",
+                        "secondary": "#575e70",
+                        "error-container": "#ffdad6",
+                        "surface-container": "#eaefed",
+                        "on-primary-fixed": "#00201d",
+                        "surface-container-highest": "#dee4e1",
+                        "secondary-fixed-dim": "#c0c6db",
+                        "on-error": "#ffffff",
+                        "surface-container-lowest": "#ffffff",
+                        "surface": "#f5faf8",
+                        "on-surface-variant": "#3d4947",
+                        "tertiary-fixed-dim": "#ffb59a",
+                        "inverse-primary": "#6bd8cb",
+                        "surface-container-high": "#e4e9e7",
+                        "background": "#f5faf8",
+                        "outline": "#6d7a77",
+                        "on-surface": "#171d1c",
+                        "inverse-surface": "#2c3130",
+                        "tertiary-fixed": "#ffdbce",
+                        "inverse-on-surface": "#edf2f0",
+                        "on-secondary-container": "#5c6274",
+                        "primary-container": "#008378",
+                        "on-primary-container": "#f4fffc",
+                        "secondary-container": "#d9dff5",
+                        "surface-tint": "#006a61",
+                        "on-error-container": "#93000a",
+                        "primary-fixed": "#89f5e7",
+                        "on-secondary-fixed": "#141b2b",
+                        "tertiary-container": "#b05e3d",
+                        "outline-variant": "#bcc9c6",
+                        "surface-container-low": "#f0f5f2",
+                        "error": "#ba1a1a",
+                        "on-secondary": "#ffffff",
+                        "on-tertiary-container": "#fffbff",
+                        "on-primary-fixed-variant": "#005049",
+                        "surface-dim": "#d6dbd9",
+                        "surface-variant": "#dee4e1",
+                        "primary": "#00685f",
+                        "surface-bright": "#f5faf8",
+                        "secondary-fixed": "#dce2f7"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "spacing": {
+                        "base": "4px",
+                        "lg": "1.5rem",
+                        "md": "1rem",
+                        "xs": "0.25rem",
+                        "sm": "0.5rem",
+                        "xl": "2rem",
+                        "gutter": "1.5rem",
+                        "margin": "2rem"
+                    },
+                    "fontFamily": {
+                        "label-md": ["Inter"],
+                        "display-xl": ["Inter"],
+                        "body-md": ["Inter"],
+                        "headline-md": ["Inter"],
+                        "headline-lg": ["Inter"],
+                        "code": ["Monaco, monospace"],
+                        "label-sm": ["Inter"],
+                        "body-sm": ["Inter"],
+                        "body-lg": ["Inter"]
+                    },
+                    "fontSize": {
+                        "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.01em", "fontWeight": "600" }],
+                        "display-xl": ["30px", { "lineHeight": "38px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+                        "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+                        "headline-md": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
+                        "headline-lg": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+                        "code": ["13px", { "lineHeight": "20px", "fontWeight": "400" }],
+                        "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.03em", "fontWeight": "600" }],
+                        "body-sm": ["13px", { "lineHeight": "18px", "fontWeight": "400" }],
+                        "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }]
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-background text-on-background font-body-md min-h-screen flex">
+<!-- SideNavBar (Shared Component) -->
+<nav class="hidden md:flex bg-white dark:bg-slate-900 text-teal-600 dark:text-teal-500 font-['Inter'] text-sm font-medium tracking-tight fixed left-0 top-0 h-full w-[240px] border-r border-slate-200 dark:border-slate-800 shadow-none flex-col py-4 z-50">
+<!-- Brand Header -->
+<div class="px-6 mb-8 flex items-center space-x-3">
+<div class="w-8 h-8 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center font-bold">V</div>
+<div>
+<h1 class="text-lg font-bold text-slate-900 dark:text-white">Voculis</h1>
+<span class="text-xs text-slate-500">Partner API</span>
+</div>
+</div>
+<!-- Navigation Links -->
+<ul class="flex-1 space-y-1 px-3">
+<li>
+<a class="flex items-center space-x-3 px-3 py-2 rounded-md text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/50 hover:text-slate-900 dark:hover:text-slate-100 transition-all duration-150 ease-in-out" href="#">
+<span class="material-symbols-outlined" style="font-size: 20px;">dashboard</span>
+<span>Overview</span>
+</a>
+</li>
+<li>
+<a class="flex items-center space-x-3 px-3 py-2 rounded-md text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/50 hover:text-slate-900 dark:hover:text-slate-100 transition-all duration-150 ease-in-out" href="#">
+<span class="material-symbols-outlined" style="font-size: 20px;">description</span>
+<span>Templates</span>
+</a>
+</li>
+<li>
+<a class="flex items-center space-x-3 px-3 py-2 rounded-md text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/50 hover:text-slate-900 dark:hover:text-slate-100 transition-all duration-150 ease-in-out" href="#">
+<span class="material-symbols-outlined" style="font-size: 20px;">business</span>
+<span>Companies</span>
+</a>
+</li>
+<li>
+<a class="flex items-center space-x-3 px-3 py-2 rounded-md text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/50 hover:text-slate-900 dark:hover:text-slate-100 transition-all duration-150 ease-in-out" href="#">
+<span class="material-symbols-outlined" style="font-size: 20px;">construction</span>
+<span>Agent Builder</span>
+</a>
+</li>
+<li>
+<a class="flex items-center space-x-3 px-3 py-2 rounded-md text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/50 hover:text-slate-900 dark:hover:text-slate-100 transition-all duration-150 ease-in-out" href="#">
+<span class="material-symbols-outlined" style="font-size: 20px;">smart_toy</span>
+<span>Agents</span>
+</a>
+</li>
+<li>
+<a class="flex items-center space-x-3 px-3 py-2 rounded-md text-teal-600 dark:text-teal-500 bg-teal-50/50 dark:bg-teal-900/10 font-semibold transition-all duration-150 ease-in-out" href="#">
+<span class="material-symbols-outlined" style="font-size: 20px; font-variation-settings: 'FILL' 1;">api</span>
+<span>Integrations</span>
+</a>
+</li>
+<li>
+<a class="flex items-center space-x-3 px-3 py-2 rounded-md text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/50 hover:text-slate-900 dark:hover:text-slate-100 transition-all duration-150 ease-in-out" href="#">
+<span class="material-symbols-outlined" style="font-size: 20px;">payments</span>
+<span>Billing</span>
+</a>
+</li>
+<li>
+<a class="flex items-center space-x-3 px-3 py-2 rounded-md text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/50 hover:text-slate-900 dark:hover:text-slate-100 transition-all duration-150 ease-in-out" href="#">
+<span class="material-symbols-outlined" style="font-size: 20px;">settings</span>
+<span>Settings</span>
+</a>
+</li>
+</ul>
+</nav>
+<!-- TopNavBar (Shared Component) -->
+<header class="hidden md:flex bg-white dark:bg-slate-900 text-teal-600 dark:text-teal-500 font-['Inter'] text-sm font-semibold fixed top-0 right-0 left-[240px] h-16 border-b z-40 border-slate-200 dark:border-slate-800 shadow-none justify-between items-center px-6">
+<div class="flex items-center space-x-6">
+<h2 class="text-slate-900 font-headline-md text-headline-md hidden">Voculis Partner API</h2>
+<nav class="flex space-x-6 h-16">
+<a class="flex items-center h-full text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer transition-opacity duration-200 border-b-2 border-transparent" href="#">Fixture</a>
+<a class="flex items-center h-full text-teal-600 dark:text-teal-500 border-b-2 border-teal-600 cursor-pointer transition-opacity duration-200" href="#">Live</a>
+</nav>
+</div>
+<div class="flex items-center space-x-4">
+<button class="text-slate-500 hover:text-slate-900 transition-colors">
+<span class="material-symbols-outlined">notifications</span>
+</button>
+<button class="text-slate-500 hover:text-slate-900 transition-colors">
+<span class="material-symbols-outlined">help_outline</span>
+</button>
+<div class="w-8 h-8 rounded-full bg-surface-container-high border border-outline-variant overflow-hidden">
+<img alt="User Profile" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBxSs5KtjpuKgSZ2cSlP9S1OqxYNmvCrVzakEK-zYGBgjj1m67Yh83x1y_G6WbLsbM-uAx44mpczcE5hbHZnTBdydb2OcB9m5Ax_2am6ZupaLt-SHE1ir90LrkYXLWK-Q5e4v_fHAAr3D1_OY1qzTKNKctb87uSA2_D9sxYmEnP0gZZkafOQvRG2mqi-lcm5mSUAr-jsjmJnF5KY0u9xy-1qLtI4ifZouuRwZuHxfrVya0Z2RrYFdMoHGbHhC4J9lm7fchdffULju4"/>
+</div>
+</div>
+</header>
+<!-- Main Canvas -->
+<main class="flex-1 md:ml-[240px] mt-16 p-8 min-h-[calc(100vh-4rem)]">
+<div class="max-w-7xl mx-auto space-y-8">
+<!-- Page Header -->
+<div class="flex flex-col md:flex-row justify-between items-start md:items-end gap-4">
+<div>
+<h1 class="font-display-xl text-display-xl text-on-surface mb-2">Integrations</h1>
+<p class="font-body-lg text-body-lg text-on-surface-variant max-w-2xl">Configure external services and webhook endpoints to extend agent capabilities.</p>
+</div>
+<button class="bg-primary text-on-primary px-4 py-2 rounded font-label-md text-label-md hover:bg-primary-container hover:text-on-primary-container transition-colors shadow-sm">
+                    Add New Endpoint
+                </button>
+</div>
+<!-- Integrations Grid -->
+<div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+<!-- Card 1: Send Email -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden flex flex-col">
+<div class="p-6 border-b border-outline-variant bg-surface flex justify-between items-start">
+<div class="flex items-center gap-4">
+<div class="w-12 h-12 bg-white border border-outline-variant rounded-lg flex items-center justify-center shadow-sm">
+<span class="material-symbols-outlined text-primary" style="font-size: 24px;">mail</span>
+</div>
+<div>
+<h3 class="font-headline-md text-headline-md text-on-surface">Send Email</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Dispatch transactional emails via agent payload.</p>
+</div>
+</div>
+<div class="px-2 py-1 rounded-full bg-[#E6F4EA] text-[#137333] border border-[#CEEAD6] flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-full bg-[#137333]"></span>
+<span class="font-label-sm text-label-sm uppercase">Connected</span>
+</div>
+</div>
+<div class="p-6 flex-1 flex flex-col gap-6">
+<!-- Configuration -->
+<div class="space-y-4">
+<h4 class="font-label-md text-label-md text-on-surface uppercase tracking-wider text-slate-500">Webhook Configuration</h4>
+<div class="space-y-3">
+<div>
+<label class="block font-label-sm text-label-sm text-on-surface-variant mb-1">POST URL</label>
+<input class="w-full bg-surface-container border border-outline-variant rounded px-3 py-2 font-code text-code text-on-surface-variant focus:outline-none focus:border-primary transition-colors" readonly="" type="text" value="https://api.voculis.com/v1/webhooks/email/send"/>
+</div>
+<div class="grid grid-cols-2 gap-4">
+<div>
+<label class="block font-label-sm text-label-sm text-on-surface-variant mb-1">Auth Type</label>
+<select class="w-full bg-surface-container-lowest border border-outline-variant rounded px-3 py-2 font-body-sm text-body-sm text-on-surface focus:outline-none focus:border-primary transition-colors">
+<option>Bearer Token</option>
+<option>API Key</option>
+</select>
+</div>
+<div>
+<label class="block font-label-sm text-label-sm text-on-surface-variant mb-1">Timeout (ms)</label>
+<input class="w-full bg-surface-container-lowest border border-outline-variant rounded px-3 py-2 font-body-sm text-body-sm text-on-surface focus:outline-none focus:border-primary transition-colors" type="number" value="5000"/>
+</div>
+</div>
+</div>
+</div>
+<!-- JSON Schema -->
+<div class="space-y-4">
+<h4 class="font-label-md text-label-md text-on-surface uppercase tracking-wider text-slate-500">Payload Schema</h4>
+<div class="bg-surface-container-high rounded p-4 border border-outline-variant">
+<pre class="font-code text-code text-on-surface whitespace-pre-wrap"><code>{
+  "to": "string (email)",
+  "subject": "string",
+  "body": "string (html/text)",
+  "metadata": {
+    "agent_id": "string",
+    "session_id": "string"
+  }
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="p-4 border-t border-outline-variant bg-surface-container-lowest flex justify-end gap-3">
+<button class="px-4 py-2 bg-surface-container-lowest border border-outline-variant text-on-surface rounded font-label-md text-label-md hover:bg-surface transition-colors">View Logs</button>
+<button class="px-4 py-2 bg-primary text-on-primary rounded font-label-md text-label-md hover:bg-primary-container transition-colors shadow-sm">Save Config</button>
+</div>
+</div>
+<!-- Card 2: Transfer Call -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden flex flex-col">
+<div class="p-6 border-b border-outline-variant bg-surface flex justify-between items-start">
+<div class="flex items-center gap-4">
+<div class="w-12 h-12 bg-white border border-outline-variant rounded-lg flex items-center justify-center shadow-sm">
+<span class="material-symbols-outlined text-primary" style="font-size: 24px;">call_made</span>
+</div>
+<div>
+<h3 class="font-headline-md text-headline-md text-on-surface">Transfer Call</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">SIP routing for live agent handoff.</p>
+</div>
+</div>
+<div class="px-2 py-1 rounded-full bg-[#FCE8E6] text-[#C5221F] border border-[#FAD2CF] flex items-center gap-1.5">
+<span class="material-symbols-outlined" style="font-size: 14px;">error</span>
+<span class="font-label-sm text-label-sm uppercase">Missing Auth</span>
+</div>
+</div>
+<div class="p-6 flex-1 flex flex-col gap-6">
+<!-- Configuration -->
+<div class="space-y-4">
+<h4 class="font-label-md text-label-md text-on-surface uppercase tracking-wider text-slate-500">SIP Configuration</h4>
+<div class="space-y-3">
+<div>
+<label class="block font-label-sm text-label-sm text-on-surface-variant mb-1">SIP Trunk URI</label>
+<input class="w-full bg-surface-container-lowest border border-error rounded px-3 py-2 font-code text-code text-on-surface focus:outline-none focus:border-error transition-colors" placeholder="sip:agent@your-pbx.com" type="text"/>
+<p class="font-body-sm text-body-sm text-error mt-1 flex items-center gap-1">
+<span class="material-symbols-outlined" style="font-size: 14px;">warning</span>
+                                        URI is required for routing
+                                    </p>
+</div>
+<div>
+<label class="block font-label-sm text-label-sm text-on-surface-variant mb-1">Failover Number</label>
+<input class="w-full bg-surface-container-lowest border border-outline-variant rounded px-3 py-2 font-body-sm text-body-sm text-on-surface focus:outline-none focus:border-primary transition-colors" placeholder="+1 (555) 000-0000" type="text"/>
+</div>
+</div>
+</div>
+<!-- JSON Schema -->
+<div class="space-y-4">
+<h4 class="font-label-md text-label-md text-on-surface uppercase tracking-wider text-slate-500">Handoff Context</h4>
+<div class="bg-surface-container-high rounded p-4 border border-outline-variant">
+<pre class="font-code text-code text-on-surface whitespace-pre-wrap"><code>{
+  "sip_uri": "string",
+  "caller_id": "string",
+  "context": {
+    "summary": "string",
+    "sentiment": "string",
+    "transcript_url": "string"
+  }
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="p-4 border-t border-outline-variant bg-surface-container-lowest flex justify-end gap-3">
+<button class="px-4 py-2 bg-surface-container-lowest border border-outline-variant text-on-surface rounded font-label-md text-label-md hover:bg-surface transition-colors">Test Route</button>
+<button class="px-4 py-2 bg-primary text-on-primary rounded font-label-md text-label-md hover:bg-primary-container transition-colors shadow-sm opacity-50 cursor-not-allowed">Save Config</button>
+</div>
+</div>
+</div>
+</div>
+</main>
+</body></html>

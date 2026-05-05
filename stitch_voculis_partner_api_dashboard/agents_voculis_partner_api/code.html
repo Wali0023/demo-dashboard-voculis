@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Voculis - Agents</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "on-secondary-fixed-variant": "#404758",
+                      "on-tertiary": "#ffffff",
+                      "on-primary": "#ffffff",
+                      "on-tertiary-fixed": "#370e00",
+                      "on-background": "#171d1c",
+                      "on-tertiary-fixed-variant": "#773215",
+                      "tertiary": "#924628",
+                      "primary-fixed-dim": "#6bd8cb",
+                      "secondary": "#575e70",
+                      "error-container": "#ffdad6",
+                      "surface-container": "#eaefed",
+                      "on-primary-fixed": "#00201d",
+                      "surface-container-highest": "#dee4e1",
+                      "secondary-fixed-dim": "#c0c6db",
+                      "on-error": "#ffffff",
+                      "surface-container-lowest": "#ffffff",
+                      "surface": "#f5faf8",
+                      "on-surface-variant": "#3d4947",
+                      "tertiary-fixed-dim": "#ffb59a",
+                      "inverse-primary": "#6bd8cb",
+                      "surface-container-high": "#e4e9e7",
+                      "background": "#f5faf8",
+                      "outline": "#6d7a77",
+                      "on-surface": "#171d1c",
+                      "inverse-surface": "#2c3130",
+                      "tertiary-fixed": "#ffdbce",
+                      "inverse-on-surface": "#edf2f0",
+                      "on-secondary-container": "#5c6274",
+                      "primary-container": "#008378",
+                      "on-primary-container": "#f4fffc",
+                      "secondary-container": "#d9dff5",
+                      "surface-tint": "#006a61",
+                      "on-error-container": "#93000a",
+                      "primary-fixed": "#89f5e7",
+                      "on-secondary-fixed": "#141b2b",
+                      "tertiary-container": "#b05e3d",
+                      "outline-variant": "#bcc9c6",
+                      "surface-container-low": "#f0f5f2",
+                      "error": "#ba1a1a",
+                      "on-secondary": "#ffffff",
+                      "on-tertiary-container": "#fffbff",
+                      "on-primary-fixed-variant": "#005049",
+                      "surface-dim": "#d6dbd9",
+                      "surface-variant": "#dee4e1",
+                      "primary": "#00685f",
+                      "surface-bright": "#f5faf8",
+                      "secondary-fixed": "#dce2f7"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.125rem",
+                      "lg": "0.25rem",
+                      "xl": "0.5rem",
+                      "full": "0.75rem"
+              },
+              "spacing": {
+                      "base": "4px",
+                      "lg": "1.5rem",
+                      "md": "1rem",
+                      "xs": "0.25rem",
+                      "sm": "0.5rem",
+                      "xl": "2rem",
+                      "gutter": "1.5rem",
+                      "margin": "2rem"
+              },
+              "fontFamily": {
+                      "label-md": ["Inter"],
+                      "display-xl": ["Inter"],
+                      "body-md": ["Inter"],
+                      "headline-md": ["Inter"],
+                      "headline-lg": ["Inter"],
+                      "code": ["Monaco, monospace"],
+                      "label-sm": ["Inter"],
+                      "body-sm": ["Inter"],
+                      "body-lg": ["Inter"]
+              },
+              "fontSize": {
+                      "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.01em", "fontWeight": "600" }],
+                      "display-xl": ["30px", { "lineHeight": "38px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+                      "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+                      "headline-md": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
+                      "headline-lg": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+                      "code": ["13px", { "lineHeight": "20px", "fontWeight": "400" }],
+                      "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.03em", "fontWeight": "600" }],
+                      "body-sm": ["13px", { "lineHeight": "18px", "fontWeight": "400" }],
+                      "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }]
+              }
+            }
+          }
+        }
+    </script>
+</head>
+<body class="bg-background text-on-background font-body-md min-h-screen flex">
+<!-- SideNavBar -->
+<aside class="fixed left-0 top-0 h-full w-[240px] border-r border-outline-variant bg-surface-container-lowest z-50 flex flex-col py-4 hidden md:flex shadow-none">
+<div class="px-6 mb-8 flex items-center gap-3">
+<div class="w-8 h-8 rounded bg-primary flex items-center justify-center text-on-primary font-bold">V</div>
+<div>
+<h1 class="text-lg font-bold text-on-surface">Voculis</h1>
+<p class="font-label-sm text-label-sm text-on-surface-variant">Partner API</p>
+</div>
+</div>
+<nav class="flex-1 px-4 space-y-1">
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-all duration-150 ease-in-out font-['Inter'] text-sm font-medium tracking-tight" href="#">
+<span class="material-symbols-outlined text-[20px]">dashboard</span>
+                Overview
+            </a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-all duration-150 ease-in-out font-['Inter'] text-sm font-medium tracking-tight" href="#">
+<span class="material-symbols-outlined text-[20px]">description</span>
+                Templates
+            </a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-all duration-150 ease-in-out font-['Inter'] text-sm font-medium tracking-tight" href="#">
+<span class="material-symbols-outlined text-[20px]">business</span>
+                Companies
+            </a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-all duration-150 ease-in-out font-['Inter'] text-sm font-medium tracking-tight" href="#">
+<span class="material-symbols-outlined text-[20px]">construction</span>
+                Agent Builder
+            </a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg text-primary bg-surface-tint/10 font-semibold transition-all duration-150 ease-in-out font-['Inter'] text-sm tracking-tight" href="#">
+<span class="material-symbols-outlined text-[20px]">smart_toy</span>
+                Agents
+            </a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-all duration-150 ease-in-out font-['Inter'] text-sm font-medium tracking-tight" href="#">
+<span class="material-symbols-outlined text-[20px]">api</span>
+                Integrations
+            </a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-all duration-150 ease-in-out font-['Inter'] text-sm font-medium tracking-tight" href="#">
+<span class="material-symbols-outlined text-[20px]">payments</span>
+                Billing
+            </a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-all duration-150 ease-in-out font-['Inter'] text-sm font-medium tracking-tight" href="#">
+<span class="material-symbols-outlined text-[20px]">settings</span>
+                Settings
+            </a>
+</nav>
+</aside>
+<!-- TopNavBar -->
+<header class="fixed top-0 right-0 left-0 md:left-[240px] h-16 border-b border-outline-variant bg-surface-container-lowest z-40 flex justify-between items-center px-6 shadow-none">
+<div class="flex items-center gap-6 h-full">
+<h2 class="font-headline-md text-headline-md text-on-surface hidden md:block">Agents</h2>
+<nav class="hidden md:flex items-center gap-6 h-full">
+<a class="h-full flex items-center text-primary border-b-2 border-primary font-['Inter'] text-sm font-semibold transition-opacity duration-200 cursor-pointer" href="#">Live</a>
+<a class="h-full flex items-center text-on-surface-variant hover:text-on-surface font-['Inter'] text-sm font-semibold transition-opacity duration-200 cursor-pointer" href="#">Fixture</a>
+</nav>
+</div>
+<div class="flex items-center gap-4">
+<button class="text-on-surface-variant hover:text-on-surface transition-colors">
+<span class="material-symbols-outlined">notifications</span>
+</button>
+<button class="text-on-surface-variant hover:text-on-surface transition-colors">
+<span class="material-symbols-outlined">help_outline</span>
+</button>
+<div class="w-8 h-8 rounded-full bg-surface-container-high overflow-hidden border border-outline-variant">
+<img alt="User Profile" class="w-full h-full object-cover" data-alt="A professional headshot of a business user in a modern corporate setting. The lighting is soft and even, highlighting a neutral expression. The background is slightly blurred to keep focus on the individual, fitting a clean, high-utility B2B interface." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDSAlfFbSIBhS5McFk8c6yItB4oAJybE3v_HToiqMtNI9lA4joDcdBGPNpf0tdwvFWZXlHRAVsEWAPaDzMA20VULW50y4mB4JtPr9RkYz-DOGRKnQfe4OJZxe8ZJCyLGYR0ZSTvUxjH026MUZWipez4iUsf62hFYQHClbk4EFOFm2FHqE-hNQuQ8WmBiLEELJsOpnWNEaLfgSHiIlGMZcnSU0tRYmuIJ7RaLHnW0GPlOh5nBQR5WfErEpCikIgBO1uB0Fl79GnSjF8"/>
+</div>
+</div>
+</header>
+<!-- Main Content -->
+<main class="flex-1 mt-16 md:ml-[240px] p-6 lg:p-8 flex gap-6 overflow-hidden max-h-[calc(100vh-64px)]">
+<!-- Left Panel: Table (Master) -->
+<div class="flex-1 flex flex-col bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden shadow-sm">
+<!-- Table Toolbar -->
+<div class="p-4 border-b border-outline-variant flex justify-between items-center bg-surface-bright">
+<div class="relative w-64">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]">search</span>
+<input class="w-full pl-9 pr-3 py-1.5 text-sm rounded border border-outline-variant focus:border-primary focus:ring-1 focus:ring-primary bg-surface-container-lowest text-on-surface font-body-sm outline-none transition-colors" placeholder="Search agents..." type="text"/>
+</div>
+<button class="bg-primary text-on-primary font-label-md text-label-md px-4 py-2 rounded flex items-center gap-2 hover:bg-surface-tint transition-colors">
+<span class="material-symbols-outlined text-[18px]">add</span>
+                    New Agent
+                </button>
+</div>
+<!-- Table Container -->
+<div class="flex-1 overflow-auto">
+<table class="w-full text-left border-collapse">
+<thead class="sticky top-0 bg-surface-container-low border-b border-outline-variant z-10">
+<tr>
+<th class="py-3 px-4 font-label-sm text-label-sm text-on-surface-variant font-semibold">Name</th>
+<th class="py-3 px-4 font-label-sm text-label-sm text-on-surface-variant font-semibold">Company</th>
+<th class="py-3 px-4 font-label-sm text-label-sm text-on-surface-variant font-semibold">Template</th>
+<th class="py-3 px-4 font-label-sm text-label-sm text-on-surface-variant font-semibold">Status</th>
+<th class="py-3 px-4 font-label-sm text-label-sm text-on-surface-variant font-semibold">Phone/SIP</th>
+<th class="py-3 px-4 font-label-sm text-label-sm text-on-surface-variant font-semibold hidden lg:table-cell">Integrations</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant">
+<!-- Active Row Example -->
+<tr class="group hover:bg-surface-container-low transition-colors cursor-pointer bg-surface">
+<td class="py-3 px-4">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center font-bold text-sm">L</div>
+<span class="font-body-md text-body-md text-on-surface font-medium">Linnea</span>
+</div>
+</td>
+<td class="py-3 px-4 font-body-sm text-body-sm text-on-surface-variant">Svea Fastigheter</td>
+<td class="py-3 px-4 font-body-sm text-body-sm text-on-surface-variant">Swedish Receptionist</td>
+<td class="py-3 px-4">
+<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-primary-container/20 text-primary-container font-label-sm text-label-sm">
+<span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
+                                    Active
+                                </span>
+</td>
+<td class="py-3 px-4 font-code text-code text-on-surface-variant">+46 8 123 45 67</td>
+<td class="py-3 px-4 hidden lg:table-cell">
+<div class="flex gap-2">
+<span class="material-symbols-outlined text-[16px] text-on-surface-variant" title="Email">mail</span>
+<span class="material-symbols-outlined text-[16px] text-on-surface-variant" title="Calendar">calendar_month</span>
+</div>
+</td>
+</tr>
+<!-- Standard Rows -->
+<tr class="group hover:bg-surface-container-low transition-colors cursor-pointer bg-surface-container-lowest">
+<td class="py-3 px-4">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-full bg-tertiary-container/20 text-tertiary-container flex items-center justify-center font-bold text-sm">M</div>
+<span class="font-body-md text-body-md text-on-surface font-medium">Marcus</span>
+</div>
+</td>
+<td class="py-3 px-4 font-body-sm text-body-sm text-on-surface-variant">Nordic Tech AB</td>
+<td class="py-3 px-4 font-body-sm text-body-sm text-on-surface-variant">IT Support Level 1</td>
+<td class="py-3 px-4">
+<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-primary-container/20 text-primary-container font-label-sm text-label-sm">
+<span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
+                                    Active
+                                </span>
+</td>
+<td class="py-3 px-4 font-code text-code text-on-surface-variant">sip:marcus@nordic.tech</td>
+<td class="py-3 px-4 hidden lg:table-cell">
+<div class="flex gap-2">
+<span class="material-symbols-outlined text-[16px] text-on-surface-variant" title="API">api</span>
+</div>
+</td>
+</tr>
+<tr class="group hover:bg-surface-container-low transition-colors cursor-pointer bg-surface-container-lowest">
+<td class="py-3 px-4">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center font-bold text-sm">S</div>
+<span class="font-body-md text-body-md text-on-surface font-medium">Sofia</span>
+</div>
+</td>
+<td class="py-3 px-4 font-body-sm text-body-sm text-on-surface-variant">Global Logistics</td>
+<td class="py-3 px-4 font-body-sm text-body-sm text-on-surface-variant">Dispatch Assistant</td>
+<td class="py-3 px-4">
+<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-surface-variant text-on-surface-variant font-label-sm text-label-sm">
+<span class="w-1.5 h-1.5 rounded-full bg-outline"></span>
+                                    Draft
+                                </span>
+</td>
+<td class="py-3 px-4 font-code text-code text-on-surface-variant">-</td>
+<td class="py-3 px-4 hidden lg:table-cell">
+<span class="font-body-sm text-body-sm text-on-surface-variant text-opacity-50">None</span>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Pagination -->
+<div class="p-3 border-t border-outline-variant bg-surface-bright flex justify-between items-center text-sm text-on-surface-variant">
+<span class="font-body-sm text-body-sm">Showing 1 to 3 of 12 agents</span>
+<div class="flex gap-1">
+<button class="p-1 rounded hover:bg-surface-container-high transition-colors"><span class="material-symbols-outlined text-[20px]">chevron_left</span></button>
+<button class="p-1 rounded hover:bg-surface-container-high transition-colors"><span class="material-symbols-outlined text-[20px]">chevron_right</span></button>
+</div>
+</div>
+</div>
+<!-- Right Panel: Detail Drawer (Detail) -->
+<div class="w-96 bg-surface-container-lowest border border-outline-variant rounded-xl shadow-sm flex flex-col overflow-hidden shrink-0 hidden xl:flex">
+<!-- Header -->
+<div class="p-6 border-b border-outline-variant bg-surface-bright relative">
+<button class="absolute top-4 right-4 text-on-surface-variant hover:text-on-surface">
+<span class="material-symbols-outlined">close</span>
+</button>
+<div class="flex items-center gap-4 mb-4">
+<div class="w-12 h-12 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center font-headline-md text-headline-md">L</div>
+<div>
+<h3 class="font-headline-md text-headline-md text-on-surface">Linnea</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Svea Fastigheter</p>
+</div>
+</div>
+<div class="flex gap-2 mt-4">
+<button class="flex-1 py-1.5 px-3 bg-primary text-on-primary rounded font-label-md text-label-md hover:bg-surface-tint transition-colors">Edit Agent</button>
+<button class="py-1.5 px-3 bg-surface-container-lowest border border-outline-variant text-on-surface rounded font-label-md text-label-md hover:bg-surface-container-low transition-colors">Test Call</button>
+</div>
+</div>
+<!-- Scrollable Content -->
+<div class="flex-1 overflow-y-auto p-6 space-y-6">
+<!-- Config Section: Voice -->
+<section>
+<h4 class="font-label-md text-label-md text-on-surface mb-3 flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px] text-on-surface-variant">record_voice_over</span>
+                        Voice Configuration
+                    </h4>
+<div class="bg-surface-container-low p-3 rounded-lg border border-outline-variant space-y-3">
+<div>
+<label class="block font-label-sm text-label-sm text-on-surface-variant mb-1">Provider</label>
+<div class="font-body-sm text-body-sm text-on-surface">ElevenLabs</div>
+</div>
+<div>
+<label class="block font-label-sm text-label-sm text-on-surface-variant mb-1">Voice ID</label>
+<div class="flex items-center gap-2">
+<code class="font-code text-code text-on-surface bg-surface-container-highest px-1.5 py-0.5 rounded border border-outline-variant">pNInz6obbf2K1X3R0...</code>
+<button class="text-on-surface-variant hover:text-primary"><span class="material-symbols-outlined text-[16px]">content_copy</span></button>
+</div>
+</div>
+<div>
+<label class="block font-label-sm text-label-sm text-on-surface-variant mb-1">Language</label>
+<div class="font-body-sm text-body-sm text-on-surface">Swedish (sv-SE)</div>
+</div>
+</div>
+</section>
+<!-- Config Section: Prompting -->
+<section>
+<h4 class="font-label-md text-label-md text-on-surface mb-3 flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px] text-on-surface-variant">chat</span>
+                        Greeting &amp; Prompt
+                    </h4>
+<div class="space-y-3">
+<div>
+<label class="block font-label-sm text-label-sm text-on-surface-variant mb-1">Initial Greeting</label>
+<div class="font-body-sm text-body-sm text-on-surface bg-surface-container-lowest p-3 rounded border border-outline-variant">
+                                "Välkommen till Svea Fastigheter. Mitt namn är Linnea, hur kan jag hjälpa dig idag?"
+                            </div>
+</div>
+<div>
+<label class="block font-label-sm text-label-sm text-on-surface-variant mb-1">System Prompt (Excerpt)</label>
+<div class="font-code text-code text-on-surface-variant bg-surface-container-lowest p-3 rounded border border-outline-variant h-24 overflow-hidden relative">
+                                You are Linnea, a receptionist for Svea Fastigheter. You are polite, concise, and helpful. Your main tasks are routing calls to the correct department and answering basic questions about opening hours...
+                                <div class="absolute bottom-0 left-0 right-0 h-8 bg-gradient-to-t from-surface-container-lowest to-transparent"></div>
+</div>
+</div>
+</div>
+</section>
+<!-- Config Section: Integrations -->
+<section>
+<h4 class="font-label-md text-label-md text-on-surface mb-3 flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px] text-on-surface-variant">webhook</span>
+                        Webhooks &amp; Routing
+                    </h4>
+<div class="bg-surface-container-low p-3 rounded-lg border border-outline-variant space-y-4">
+<div>
+<label class="block font-label-sm text-label-sm text-on-surface-variant mb-1 flex justify-between">
+                                End-of-Call Webhook
+                                <span class="text-primary-container flex items-center gap-1 text-[10px]"><span class="w-1.5 h-1.5 rounded-full bg-primary inline-block"></span> Active</span>
+</label>
+<code class="font-code text-code text-on-surface block truncate w-full">https://api.sveafastigheter.se/v1/calls/webhook</code>
+</div>
+<div class="pt-3 border-t border-outline-variant">
+<label class="block font-label-sm text-label-sm text-on-surface-variant mb-1">Calendar Integration</label>
+<div class="flex items-center justify-between">
+<span class="font-body-sm text-body-sm text-on-surface">Google Workspace</span>
+<span class="material-symbols-outlined text-primary text-[18px]">check_circle</span>
+</div>
+</div>
+</div>
+</section>
+</div>
+<div class="p-4 border-t border-outline-variant bg-surface-container-lowest text-center">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Created: Oct 24, 2023</span>
+</div>
+</div>
+</main>
+</body></html>
