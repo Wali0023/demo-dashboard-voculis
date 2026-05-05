@@ -1,0 +1,115 @@
+export type ApiMode = "fixture" | "live";
+
+export type ApiErrorCode =
+  | "configuration_error"
+  | "network_error"
+  | "http_error"
+  | "parse_error";
+
+export type ApiError = {
+  code: ApiErrorCode;
+  message: string;
+  status?: number;
+  details?: unknown;
+};
+
+export type ApiResult<T> =
+  | {
+      data: T;
+      error: null;
+    }
+  | {
+      data: null;
+      error: ApiError;
+    };
+
+export type ReceptionistTemplate = {
+  id: string;
+  name: string;
+  locale: "sv-SE" | "en-US";
+  description: string;
+  channels: Array<"phone" | "chat" | "email">;
+  recommendedFor: string[];
+  updatedAt: string;
+};
+
+export type RequirementInput = {
+  companyId: string;
+  templateId: string;
+  answers: Record<string, string | number | boolean | string[]>;
+};
+
+export type RequirementSummary = {
+  id: string;
+  companyId: string;
+  templateId: string;
+  sufficiency: "insufficient" | "partial" | "sufficient";
+  missingFields: string[];
+  updatedAt: string;
+};
+
+export type Company = {
+  id: string;
+  name: string;
+  organizationNumber: string;
+  city: string;
+  industry: string;
+  contactEmail: string;
+  phoneNumber: string;
+  status: "lead" | "onboarding" | "active" | "paused";
+  createdAt: string;
+};
+
+export type CompanyInput = Omit<Company, "id" | "createdAt">;
+
+export type CompanyPatch = Partial<CompanyInput>;
+
+export type AgentInput = {
+  companyId: string;
+  templateId: string;
+  name: string;
+  voice: string;
+};
+
+export type Agent = AgentInput & {
+  id: string;
+  status: "draft" | "provisioning" | "active" | "paused";
+  phoneNumber: string;
+  createdAt: string;
+};
+
+export type BillingSummary = {
+  plan: string;
+  currency: "SEK" | "EUR" | "USD";
+  monthlySpend: number;
+  includedMinutes: number;
+  usedMinutes: number;
+  renewalDate: string;
+};
+
+export type Integration = {
+  id: string;
+  provider: string;
+  category: "calendar" | "crm" | "telephony" | "analytics";
+  status: "connected" | "available" | "attention";
+  connectedAt?: string;
+};
+
+export type PartnerApiClient = {
+  mode: ApiMode;
+  getTemplates: () => Promise<ApiResult<ReceptionistTemplate[]>>;
+  getTemplate: (templateId: string) => Promise<ApiResult<ReceptionistTemplate>>;
+  createRequirements: (
+    input: RequirementInput,
+  ) => Promise<ApiResult<RequirementSummary>>;
+  getCompanies: () => Promise<ApiResult<Company[]>>;
+  createCompany: (input: CompanyInput) => Promise<ApiResult<Company>>;
+  updateCompany: (
+    companyId: string,
+    patch: CompanyPatch,
+  ) => Promise<ApiResult<Company>>;
+  getAgents: (companyId: string) => Promise<ApiResult<Agent[]>>;
+  createAgent: (input: AgentInput) => Promise<ApiResult<Agent>>;
+  getBilling: () => Promise<ApiResult<BillingSummary>>;
+  getIntegrations: () => Promise<ApiResult<Integration[]>>;
+};
