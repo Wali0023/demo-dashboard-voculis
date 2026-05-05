@@ -13,10 +13,13 @@ import {
   Plus,
   Plug,
   Radio,
+  Search,
   Settings,
   ShieldCheck,
+  Tag,
   User,
   Wrench,
+  X,
 } from "lucide-react";
 import {
   Navigate,
@@ -40,6 +43,10 @@ import {
 import { partnerApiClient } from "./api";
 import type { Agent, ApiError, BillingSummary, Company, Integration, ReceptionistTemplate } from "./api";
 import { voculisConfig } from "./config/voculisConfig";
+
+type TemplateSnapshot =
+  | { status: "loading" }
+  | { status: "ready"; templates: ReceptionistTemplate[]; error: ApiError | null };
 
 export function App() {
   return (
@@ -207,17 +214,25 @@ function DashboardShell({ children }: { children: ReactNode }) {
 
 function DashboardPage({ route }: { route: DashboardRoute }) {
   const isOverview = route.path === "/overview";
+  const isTemplates = route.path === "/templates";
 
   return (
     <>
       <PageHeader route={route} />
-      {isOverview ? <OverviewContent /> : <ReusableSurface route={route} />}
+      {isOverview ? (
+        <OverviewContent />
+      ) : isTemplates ? (
+        <TemplatesContent />
+      ) : (
+        <ReusableSurface route={route} />
+      )}
     </>
   );
 }
 
 function PageHeader({ route }: { route: DashboardRoute }) {
   const isOverview = route.path === "/overview";
+  const isTemplates = route.path === "/templates";
 
   return (
     <section className="page-header">
@@ -226,19 +241,292 @@ function PageHeader({ route }: { route: DashboardRoute }) {
         <p>{route.description}</p>
       </div>
       <div className="header-actions">
-        {isOverview ? null : (
+        {isOverview || isTemplates ? null : (
           <Button demoOnly>
             <Download size={16} aria-hidden="true" />
             Export Report
           </Button>
         )}
-        <Button variant="primary" demoOnly={route.status === "demo-only" || isOverview}>
-          <Plus size={16} aria-hidden="true" />
-          New Agent
-        </Button>
+        {isTemplates ? null : (
+          <Button variant="primary" demoOnly={route.status === "demo-only" || isOverview}>
+            <Plus size={16} aria-hidden="true" />
+            New Agent
+          </Button>
+        )}
       </div>
     </section>
   );
+}
+
+function TemplatesContent() {
+  const [snapshot, setSnapshot] = useState<TemplateSnapshot>({
+    status: "loading",
+  });
+  const [query, setQuery] = useState("");
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+
+  useEffect(() => {
+    let isActive = true;
+
+    partnerApiClient.getTemplates().then((result) => {
+      if (isActive) {
+        setSnapshot({
+          status: "ready",
+          templates: result.data ?? [],
+          error: result.error,
+        });
+      }
+    });
+
+    return () => {
+      isActive = false;
+    };
+  }, []);
+
+  const templates = useMemo(
+    () => (snapshot.status === "ready" ? snapshot.templates : []),
+    [snapshot],
+  );
+  const filteredTemplates = useMemo(
+    () =>
+      templates.filter((template) =>
+        [template.name, template.description, template.locale, template.source]
+          .join(" ")
+          .toLowerCase()
+          .includes(query.trim().toLowerCase()),
+      ),
+    [query, templates],
+  );
+  const selectedTemplate =
+    filteredTemplates.find((template) => template.id === selectedId) ??
+    filteredTemplates[0] ??
+    templates[0] ??
+    null;
+
+  useEffect(() => {
+    if (!selectedId && templates[0]) {
+      setSelectedId(templates[0].id);
+    }
+  }, [selectedId, templates]);
+
+  return (
+    <div className="templates-shell">
+      <section className="templates-main">
+        <div className="templates-toolbar">
+          <div>
+            <h2>Agent Templates</h2>
+            <p>Browse supported Partner API templates and inspect required setup.</p>
+          </div>
+          <div className="templates-controls">
+            <label className="search-field">
+              <Search size={17} aria-hidden="true" />
+              <input
+                aria-label="Search templates"
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder="Search templates..."
+                type="search"
+                value={query}
+              />
+            </label>
+            <Button variant="primary" demoOnly>
+              <Plus size={16} aria-hidden="true" />
+              New Template
+            </Button>
+          </div>
+        </div>
+
+        <div className="table-wrap templates-table">
+          <table>
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Source</th>
+                <th>Language</th>
+                <th>Required Fields</th>
+                <th>Last Updated</th>
+              </tr>
+            </thead>
+            <tbody>
+              {snapshot.status === "loading" ? (
+                <tr>
+                  <td colSpan={5}>Loading templates...</td>
+                </tr>
+              ) : filteredTemplates.length ? (
+                filteredTemplates.map((template) => (
+                  <tr
+                    className={template.id === selectedTemplate?.id ? "selected" : ""}
+                    key={template.id}
+                    onClick={() => setSelectedId(template.id)}
+                  >
+                    <td>
+                      <ActivityLabel icon={<FileText size={16} />} label={template.name} />
+                    </td>
+                    <td>
+                      <Badge tone={template.source === "partner" ? "info" : "neutral"}>
+                        {template.source}
+                      </Badge>
+                    </td>
+                    <td>{formatLocale(template.locale)}</td>
+                    <td>{countRequiredFields(template)} fields</td>
+                    <td>{formatDate(template.updatedAt)}</td>
+                  </tr>
+                ))
+              ) : (
+                <tr>
+                  <td colSpan={5}>No templates match this search.</td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+
+        {snapshot.status === "ready" && snapshot.error ? (
+          <StateBlock
+            state="error"
+            title="Template request failed"
+            body={snapshot.error.message}
+          />
+        ) : null}
+      </section>
+
+      <TemplateDetail template={selectedTemplate} />
+    </div>
+  );
+}
+
+function TemplateDetail({ template }: { template: ReceptionistTemplate | null }) {
+  if (!template) {
+    return (
+      <aside className="template-detail">
+        <StateBlock
+          state="empty"
+          title="No template selected"
+          body="Choose a template from the catalog to inspect requirements."
+        />
+      </aside>
+    );
+  }
+
+  return (
+    <aside className="template-detail">
+      <div className="template-detail-head">
+        <div className="detail-badges">
+          <Badge tone={template.source === "partner" ? "info" : "neutral"}>
+            {template.source} template
+          </Badge>
+          <Badge tone={template.status === "active" ? "success" : "warning"}>
+            {template.status}
+          </Badge>
+        </div>
+        <button type="button" aria-label="Close template detail">
+          <X size={20} aria-hidden="true" />
+        </button>
+      </div>
+
+      <div className="template-summary">
+        <h2>{template.name}</h2>
+        <p>{template.description}</p>
+        <div className="template-tags">
+          {template.recommendedFor.map((item) => (
+            <span key={item}>{item}</span>
+          ))}
+        </div>
+      </div>
+
+      <div className="requirement-groups">
+        {template.requirements.map((group) => (
+          <section className="requirement-group" key={group.id}>
+            <h3>
+              <Tag size={16} aria-hidden="true" />
+              {group.title}
+            </h3>
+            <div className="requirement-list">
+              {group.items.map((item) => (
+                <article className="requirement-card" key={item.key}>
+                  <div>
+                    <strong>{item.key}</strong>
+                    <p>{item.description}</p>
+                  </div>
+                  <div className="requirement-meta">
+                    <Badge tone={item.required ? "error" : "neutral"}>
+                      {item.required ? "Required" : "Optional"}
+                    </Badge>
+                    <Badge tone={item.source === "partner" ? "info" : "neutral"}>
+                      {item.source}
+                    </Badge>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </section>
+        ))}
+      </div>
+
+      <section className="requirement-group">
+        <h3>
+          <Radio size={16} aria-hidden="true" />
+          Voice Configuration
+        </h3>
+        <article className="voice-card">
+          <div className="voice-avatar">{template.voice.name.slice(0, 1)}</div>
+          <div>
+            <strong>{template.voice.name}</strong>
+            <p>
+              {template.voice.provider} - {template.voice.locale}
+            </p>
+          </div>
+        </article>
+      </section>
+
+      <section className="requirement-group">
+        <h3>
+          <Plug size={16} aria-hidden="true" />
+          Integrations
+        </h3>
+        <div className="requirement-list">
+          {template.integrations.length ? (
+            template.integrations.map((integration) => (
+              <article className="integration-card" key={integration.id}>
+                <div>
+                  <strong>{integration.name}</strong>
+                  <p>{integration.description}</p>
+                </div>
+                <Badge tone={integration.configured ? "success" : "neutral"}>
+                  {integration.configured ? "Configured" : "Not configured"}
+                </Badge>
+              </article>
+            ))
+          ) : (
+            <p>No integrations configured in this template.</p>
+          )}
+        </div>
+      </section>
+
+      <div className="template-actions">
+        <Button demoOnly>Duplicate</Button>
+        <Button variant="primary" demoOnly>Deploy Template</Button>
+      </div>
+    </aside>
+  );
+}
+
+function countRequiredFields(template: ReceptionistTemplate): number {
+  return template.requirements.reduce(
+    (total, group) => total + group.items.filter((item) => item.required).length,
+    0,
+  );
+}
+
+function formatLocale(locale: ReceptionistTemplate["locale"]): string {
+  return locale === "sv-SE" ? "Swedish" : "English";
+}
+
+function formatDate(value: string): string {
+  return new Intl.DateTimeFormat("en", {
+    month: "short",
+    day: "2-digit",
+    year: "numeric",
+  }).format(new Date(value));
 }
 
 function OverviewContent() {

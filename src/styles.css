@@ -739,6 +739,205 @@ tbody tr:last-child td {
   margin-bottom: 0.75rem;
 }
 
+.templates-shell {
+  min-height: calc(100vh - 10rem);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 420px;
+  border: 1px solid var(--outline);
+  border-radius: 0.5rem;
+  overflow: hidden;
+  background: var(--surface-lowest);
+}
+
+.templates-main {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.templates-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  border-bottom: 1px solid var(--outline);
+  padding: 1.5rem;
+}
+
+.templates-controls,
+.detail-badges,
+.template-tags,
+.requirement-meta,
+.template-actions {
+  display: flex;
+  align-items: center;
+}
+
+.templates-controls {
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.search-field {
+  min-height: 2.75rem;
+  min-width: 18rem;
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  border: 1px solid var(--outline);
+  border-radius: 0.25rem;
+  background: var(--surface);
+  padding: 0 0.75rem;
+}
+
+.search-field svg {
+  flex: 0 0 auto;
+  color: var(--muted);
+}
+
+.search-field input {
+  width: 100%;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--text);
+}
+
+.templates-table {
+  flex: 1;
+}
+
+.templates-table tbody tr {
+  cursor: pointer;
+}
+
+.templates-table tbody tr.selected {
+  box-shadow: inset 4px 0 0 var(--primary);
+  background: var(--surface-low);
+}
+
+.template-detail {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  border-left: 1px solid var(--outline);
+  background: var(--surface-lowest);
+  padding: 1.5rem;
+}
+
+.template-detail-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.detail-badges,
+.template-tags,
+.requirement-meta,
+.template-actions {
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.template-detail-head button {
+  width: 2rem;
+  height: 2rem;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 0.25rem;
+  background: transparent;
+  color: var(--muted);
+}
+
+.template-detail-head button:hover {
+  background: var(--surface-low);
+  color: var(--text);
+}
+
+.template-summary {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.template-tags span {
+  border: 1px solid var(--outline);
+  border-radius: 0.25rem;
+  background: var(--surface);
+  color: var(--secondary-text);
+  padding: 0.25rem 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.requirement-groups,
+.requirement-list {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.requirement-group {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.requirement-group h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-bottom: 1px solid var(--outline);
+  padding-bottom: 0.625rem;
+}
+
+.requirement-card,
+.voice-card,
+.integration-card {
+  border: 1px solid var(--outline);
+  border-radius: 0.5rem;
+  background: var(--surface);
+  padding: 1rem;
+}
+
+.requirement-card,
+.integration-card {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.requirement-card strong,
+.integration-card strong {
+  font-family: Monaco, Consolas, monospace;
+  font-size: 0.8125rem;
+}
+
+.voice-card {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.voice-avatar {
+  width: 3rem;
+  height: 3rem;
+  display: grid;
+  place-items: center;
+  border-radius: 0.5rem;
+  background: var(--primary);
+  color: #ffffff;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.template-actions {
+  margin-top: auto;
+  border-top: 1px solid var(--outline);
+  padding-top: 1rem;
+}
+
 @keyframes spin {
   to {
     transform: rotate(360deg);
@@ -756,6 +955,15 @@ tbody tr:last-child td {
 
   .split-panel {
     grid-template-columns: 1fr;
+  }
+
+  .templates-shell {
+    grid-template-columns: 1fr;
+  }
+
+  .template-detail {
+    border-left: 0;
+    border-top: 1px solid var(--outline);
   }
 
   .split-panel > div:first-child {
@@ -781,9 +989,22 @@ tbody tr:last-child td {
   }
 
   .topbar,
-  .page-header {
+  .page-header,
+  .templates-toolbar,
+  .requirement-card,
+  .integration-card {
     align-items: flex-start;
     flex-direction: column;
+  }
+
+  .search-field {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .templates-controls {
+    width: 100%;
+    justify-content: flex-start;
   }
 
   .topbar {

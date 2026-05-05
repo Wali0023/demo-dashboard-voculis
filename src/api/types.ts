@@ -26,11 +26,43 @@ export type ApiResult<T> =
 export type ReceptionistTemplate = {
   id: string;
   name: string;
+  source: "partner" | "global";
+  status: "active" | "draft" | "archived";
   locale: "sv-SE" | "en-US";
   description: string;
   channels: Array<"phone" | "chat" | "email">;
   recommendedFor: string[];
+  requirements: TemplateRequirementGroup[];
+  voice: TemplateVoice;
+  integrations: TemplateIntegration[];
   updatedAt: string;
+};
+
+export type TemplateRequirementGroup = {
+  id: string;
+  title: string;
+  items: TemplateRequirement[];
+};
+
+export type TemplateRequirement = {
+  key: string;
+  description: string;
+  required: boolean;
+  source: "partner" | "global";
+};
+
+export type TemplateVoice = {
+  name: string;
+  provider: string;
+  locale: string;
+};
+
+export type TemplateIntegration = {
+  id: string;
+  name: string;
+  description: string;
+  configured: boolean;
+  source: "partner" | "global";
 };
 
 export type RequirementInput = {
