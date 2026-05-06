@@ -1180,6 +1180,191 @@ tbody tr:last-child td {
   font-size: 0.8125rem;
 }
 
+.agents-shell {
+  min-height: calc(100vh - 10rem);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 390px;
+  gap: 1.5rem;
+}
+
+.agents-main-panel,
+.agent-detail-panel {
+  min-width: 0;
+  border: 1px solid var(--outline);
+  border-radius: 0.5rem;
+  background: var(--surface-lowest);
+  overflow: hidden;
+}
+
+.agents-main-panel {
+  display: flex;
+  flex-direction: column;
+}
+
+.agents-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  border-bottom: 1px solid var(--outline);
+  background: var(--surface);
+  padding: 1rem;
+}
+
+.agents-search {
+  min-width: 16rem;
+  flex: 1 1 auto;
+}
+
+.agents-toolbar select {
+  min-height: 2.75rem;
+  border: 1px solid var(--outline);
+  border-radius: 0.25rem;
+  background: #ffffff;
+  color: var(--text);
+  padding: 0 0.75rem;
+}
+
+.agents-table-wrap {
+  flex: 1;
+  overflow: auto;
+}
+
+.agents-table-wrap tbody tr {
+  cursor: pointer;
+}
+
+.agents-table-wrap tbody tr.selected {
+  box-shadow: inset 4px 0 0 var(--primary);
+  background: var(--surface-low);
+}
+
+.agent-name-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.agent-name-cell i,
+.agent-avatar {
+  display: grid;
+  place-items: center;
+  border-radius: 0.5rem;
+  background: color-mix(in srgb, var(--primary-soft) 35%, white);
+  color: var(--primary);
+  font-style: normal;
+  font-weight: 800;
+}
+
+.agent-name-cell i {
+  width: 2rem;
+  height: 2rem;
+}
+
+.agent-detail-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  padding: 1.25rem;
+}
+
+.agent-detail-head {
+  display: grid;
+  gap: 1rem;
+  position: relative;
+  border-bottom: 1px solid var(--outline);
+  padding-bottom: 1rem;
+}
+
+.agent-detail-head > button {
+  position: absolute;
+  top: -0.25rem;
+  right: -0.25rem;
+  width: 2rem;
+  height: 2rem;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 0.25rem;
+  background: transparent;
+  color: var(--muted);
+}
+
+.agent-detail-title,
+.agent-actions,
+.agent-integration-list,
+.agent-integration-list span {
+  display: flex;
+  align-items: center;
+}
+
+.agent-detail-title {
+  gap: 1rem;
+  padding-right: 2rem;
+}
+
+.agent-avatar {
+  width: 3rem;
+  height: 3rem;
+  font-size: 1.125rem;
+}
+
+.agent-actions {
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.agent-detail-section {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.agent-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin: 0;
+}
+
+.agent-detail-grid div {
+  display: grid;
+  gap: 0.25rem;
+  border: 1px solid var(--outline);
+  border-radius: 0.5rem;
+  background: var(--surface);
+  padding: 0.875rem;
+}
+
+.agent-detail-grid dt {
+  color: var(--secondary-text);
+  font-size: 0.6875rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.agent-detail-grid dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.agent-integration-list {
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.agent-integration-list span {
+  gap: 0.375rem;
+  border: 1px solid var(--outline);
+  border-radius: 0.25rem;
+  background: var(--surface);
+  color: var(--secondary-text);
+  padding: 0.375rem 0.625rem;
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
 .agent-builder-shell,
 .builder-main-panel,
 .builder-summary-panel,
@@ -1448,6 +1633,7 @@ tbody tr:last-child td {
     grid-template-columns: 1fr;
   }
 
+  .agents-shell,
   .agent-builder-grid {
     grid-template-columns: 1fr;
   }
@@ -1504,13 +1690,20 @@ tbody tr:last-child td {
     justify-content: flex-start;
   }
 
+  .agents-toolbar,
   .company-form-grid,
   .linked-agent-grid,
   .builder-card-list,
   .builder-form-grid,
   .review-grid,
-  .result-list {
+  .result-list,
+  .agent-detail-grid {
     grid-template-columns: 1fr;
+  }
+
+  .agents-toolbar {
+    align-items: stretch;
+    flex-direction: column;
   }
 
   .builder-steps {

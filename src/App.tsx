@@ -58,6 +58,11 @@ import type {
 } from "./api";
 import { voculisConfig } from "./config/voculisConfig";
 
+const emptyAgents: Agent[] = [];
+const emptyCompanies: Company[] = [];
+const emptyTemplates: ReceptionistTemplate[] = [];
+const emptyIntegrations: Integration[] = [];
+
 type TemplateSnapshot =
   | { status: "loading" }
   | { status: "ready"; templates: ReceptionistTemplate[]; error: ApiError | null };
@@ -68,6 +73,17 @@ type CompaniesSnapshot =
       status: "ready";
       companies: Company[];
       agentsByCompany: Record<string, Agent[]>;
+      errors: ApiError[];
+    };
+
+type AgentsSnapshot =
+  | { status: "loading" }
+  | {
+      status: "ready";
+      agents: Agent[];
+      companies: Company[];
+      templates: ReceptionistTemplate[];
+      integrations: Integration[];
       errors: ApiError[];
     };
 
@@ -287,6 +303,7 @@ function DashboardPage({ route }: { route: DashboardRoute }) {
   const isTemplates = route.path === "/templates";
   const isCompanies = route.path === "/companies";
   const isAgentBuilder = route.path === "/agent-builder";
+  const isAgents = route.path === "/agents";
 
   return (
     <>
@@ -299,6 +316,8 @@ function DashboardPage({ route }: { route: DashboardRoute }) {
         <CompaniesContent />
       ) : isAgentBuilder ? (
         <AgentBuilderContent />
+      ) : isAgents ? (
+        <AgentsContent />
       ) : (
         <ReusableSurface route={route} />
       )}
@@ -311,6 +330,7 @@ function PageHeader({ route }: { route: DashboardRoute }) {
   const isTemplates = route.path === "/templates";
   const isCompanies = route.path === "/companies";
   const isAgentBuilder = route.path === "/agent-builder";
+  const isAgents = route.path === "/agents";
 
   return (
     <section className="page-header">
@@ -319,13 +339,13 @@ function PageHeader({ route }: { route: DashboardRoute }) {
         <p>{route.description}</p>
       </div>
       <div className="header-actions">
-        {isOverview || isTemplates || isCompanies || isAgentBuilder ? null : (
+        {isOverview || isTemplates || isCompanies || isAgentBuilder || isAgents ? null : (
           <Button demoOnly>
             <Download size={16} aria-hidden="true" />
             Export Report
           </Button>
         )}
-        {isTemplates || isCompanies || isAgentBuilder ? null : (
+        {isTemplates || isCompanies || isAgentBuilder || isAgents ? null : (
           <Button variant="primary" demoOnly={route.status === "demo-only" || isOverview}>
             <Plus size={16} aria-hidden="true" />
             New Agent
@@ -985,6 +1005,311 @@ function formatDate(value: string): string {
     day: "2-digit",
     year: "numeric",
   }).format(new Date(value));
+}
+
+async function loadAgentsSnapshot(): Promise<AgentsSnapshot> {
+  const [companiesResult, templatesResult, integrationsResult] = await Promise.all([
+    partnerApiClient.getCompanies(),
+    partnerApiClient.getTemplates(),
+    partnerApiClient.getIntegrations(),
+  ]);
+  const companies = companiesResult.data ?? [];
+  const agentResults = await Promise.all(
+    companies.map((company) => partnerApiClient.getAgents(company.id)),
+  );
+  const errors = [
+    companiesResult.error,
+    templatesResult.error,
+    integrationsResult.error,
+    ...agentResults.map((result) => result.error),
+  ].filter(Boolean) as ApiError[];
+
+  return {
+    status: "ready",
+    companies,
+    templates: templatesResult.data ?? [],
+    integrations: integrationsResult.data ?? [],
+    agents: agentResults.flatMap((result) => result.data ?? []),
+    errors,
+  };
+}
+
+function getAgentStatusTone(
+  status: Agent["status"],
+): "success" | "warning" | "error" | "info" | "neutral" {
+  if (status === "active") {
+    return "success";
+  }
+
+  if (status === "provisioning") {
+    return "info";
+  }
+
+  if (status === "paused") {
+    return "warning";
+  }
+
+  return "neutral";
+}
+
+function formatAgentAccess(agent: Agent): string {
+  if (agent.phoneNumber) {
+    return agent.phoneNumber;
+  }
+
+  if (agent.access.type === "sip") {
+    return "SIP access";
+  }
+
+  if (agent.access.type === "byoc") {
+    return "BYOC";
+  }
+
+  if (agent.access.type === "phone_number") {
+    return "Phone number pending";
+  }
+
+  return "No phone/SIP access";
+}
+
+function getAgentInitial(value: string): string {
+  return value.trim()[0]?.toUpperCase() ?? "A";
+}
+
+function AgentsContent() {
+  const [snapshot, setSnapshot] = useState<AgentsSnapshot>({ status: "loading" });
+  const [query, setQuery] = useState("");
+  const [companyFilter, setCompanyFilter] = useState("all");
+  const [statusFilter, setStatusFilter] = useState<Agent["status"] | "all">("all");
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+
+  useEffect(() => {
+    let isActive = true;
+
+    loadAgentsSnapshot().then((nextSnapshot) => {
+      if (isActive) {
+        setSnapshot(nextSnapshot);
+        setSelectedId(nextSnapshot.status === "ready" ? nextSnapshot.agents[0]?.id ?? null : null);
+      }
+    });
+
+    return () => {
+      isActive = false;
+    };
+  }, []);
+
+  const agents = snapshot.status === "ready" ? snapshot.agents : emptyAgents;
+  const companies = snapshot.status === "ready" ? snapshot.companies : emptyCompanies;
+  const templates = snapshot.status === "ready" ? snapshot.templates : emptyTemplates;
+  const integrations = snapshot.status === "ready" ? snapshot.integrations : emptyIntegrations;
+  const companyById = useMemo(
+    () => new Map(companies.map((company) => [company.id, company])),
+    [companies],
+  );
+  const templateById = useMemo(
+    () => new Map(templates.map((template) => [template.id, template])),
+    [templates],
+  );
+  const integrationById = useMemo(
+    () => new Map(integrations.map((integration) => [integration.id, integration])),
+    [integrations],
+  );
+  const filteredAgents = useMemo(
+    () =>
+      agents.filter((agent) => {
+        const company = companyById.get(agent.companyId);
+        const template = templateById.get(agent.templateId);
+        const matchesQuery = [
+          agent.id,
+          agent.elevenLabsAgentId,
+          agent.name,
+          agent.voice,
+          agent.status,
+          agent.phoneNumber,
+          agent.access.type,
+          company?.name,
+          template?.name,
+          agent.integrations.map((id) => integrationById.get(id)?.provider ?? id).join(" "),
+        ]
+          .join(" ")
+          .toLowerCase()
+          .includes(query.trim().toLowerCase());
+
+        return (
+          matchesQuery &&
+          (companyFilter === "all" || agent.companyId === companyFilter) &&
+          (statusFilter === "all" || agent.status === statusFilter)
+        );
+      }),
+    [agents, companyById, companyFilter, integrationById, query, statusFilter, templateById],
+  );
+  const selectedAgent =
+    filteredAgents.find((agent) => agent.id === selectedId) ?? filteredAgents[0] ?? null;
+  const selectedCompany = selectedAgent ? companyById.get(selectedAgent.companyId) : null;
+  const selectedTemplate = selectedAgent ? templateById.get(selectedAgent.templateId) : null;
+  const selectedIntegrations =
+    selectedAgent?.integrations.map((id) => integrationById.get(id)?.provider ?? id) ?? [];
+
+  return (
+    <div className="agents-shell">
+      <section className="agents-main-panel">
+        <div className="agents-toolbar">
+          <label className="search-field agents-search">
+            <Search size={17} aria-hidden="true" />
+            <input
+              aria-label="Search agents"
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="Search agents..."
+              type="search"
+              value={query}
+            />
+          </label>
+          <select
+            aria-label="Filter by company"
+            onChange={(event) => setCompanyFilter(event.target.value)}
+            value={companyFilter}
+          >
+            <option value="all">All companies</option>
+            {companies.map((company) => (
+              <option key={company.id} value={company.id}>{company.name}</option>
+            ))}
+          </select>
+          <select
+            aria-label="Filter by status"
+            onChange={(event) => setStatusFilter(event.target.value as Agent["status"] | "all")}
+            value={statusFilter}
+          >
+            <option value="all">All statuses</option>
+            <option value="active">Active</option>
+            <option value="provisioning">Provisioning</option>
+            <option value="draft">Draft</option>
+            <option value="paused">Paused</option>
+          </select>
+          <Button variant="primary" demoOnly>
+            <Plus size={16} aria-hidden="true" />
+            New Agent
+          </Button>
+        </div>
+
+        {snapshot.status === "loading" ? (
+          <StateBlock state="loading" title="Loading agents" body="Fetching company-scoped Partner API agents." />
+        ) : snapshot.errors.length ? (
+          <StateBlock state="error" title="Agent request issue" body={snapshot.errors[0]?.message ?? "Partner API agent data could not be loaded."} />
+        ) : null}
+
+        <div className="agents-table-wrap">
+          {snapshot.status === "loading" ? null : filteredAgents.length ? (
+            <table>
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Company</th>
+                  <th>Template</th>
+                  <th>Status</th>
+                  <th>Phone/SIP</th>
+                  <th>Integrations</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filteredAgents.map((agent) => (
+                  <tr
+                    className={agent.id === selectedAgent?.id ? "selected" : ""}
+                    key={agent.id}
+                    onClick={() => setSelectedId(agent.id)}
+                  >
+                    <td>
+                      <span className="agent-name-cell">
+                        <i>{getAgentInitial(agent.name)}</i>
+                        <strong>{agent.name}</strong>
+                      </span>
+                    </td>
+                    <td>{companyById.get(agent.companyId)?.name ?? agent.companyId}</td>
+                    <td>{templateById.get(agent.templateId)?.name ?? agent.templateId}</td>
+                    <td><Badge tone={getAgentStatusTone(agent.status)}>{agent.status}</Badge></td>
+                    <td>{formatAgentAccess(agent)}</td>
+                    <td>{agent.integrations.length || "None"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          ) : (
+            <StateBlock state="empty" title="No matching agents" body="Adjust search or filters to inspect another Partner API agent." />
+          )}
+        </div>
+      </section>
+
+      <aside className="agent-detail-panel">
+        {selectedAgent ? (
+          <>
+            <div className="agent-detail-head">
+              <button type="button" aria-label="Close agent details" disabled>
+                <X size={18} aria-hidden="true" />
+              </button>
+              <div className="agent-detail-title">
+                <div className="agent-avatar">{getAgentInitial(selectedAgent.name)}</div>
+                <div>
+                  <h2>{selectedAgent.name}</h2>
+                  <p>{selectedCompany?.name ?? selectedAgent.companyId}</p>
+                </div>
+              </div>
+              <div className="agent-actions">
+                <Button demoOnly>Edit Agent</Button>
+                <Button demoOnly>Test Call</Button>
+              </div>
+            </div>
+
+            <section className="agent-detail-section">
+              <h3>Identifiers</h3>
+              <dl className="agent-detail-grid">
+                <div><dt>Agent ID</dt><dd>{selectedAgent.id}</dd></div>
+                <div><dt>ElevenLabs ID</dt><dd>{selectedAgent.elevenLabsAgentId ?? "Not returned"}</dd></div>
+                <div><dt>Company ID</dt><dd>{selectedAgent.companyId}</dd></div>
+                <div><dt>Template ID</dt><dd>{selectedAgent.templateId}</dd></div>
+              </dl>
+            </section>
+
+            <section className="agent-detail-section">
+              <h3>Configuration</h3>
+              <dl className="agent-detail-grid">
+                <div><dt>Status</dt><dd><Badge tone={getAgentStatusTone(selectedAgent.status)}>{selectedAgent.status}</Badge></dd></div>
+                <div><dt>Company</dt><dd>{selectedCompany?.name ?? "Unknown"}</dd></div>
+                <div><dt>Template</dt><dd>{selectedTemplate?.name ?? "Unknown"}</dd></div>
+                <div><dt>Voice</dt><dd>{selectedAgent.voice}</dd></div>
+                <div><dt>Phone/SIP access</dt><dd>{formatAgentAccess(selectedAgent)}</dd></div>
+                <div><dt>Access type</dt><dd>{selectedAgent.access.type}</dd></div>
+              </dl>
+            </section>
+
+            <section className="agent-detail-section">
+              <h3>Integrations</h3>
+              <div className="agent-integration-list">
+                {selectedIntegrations.length ? (
+                  selectedIntegrations.map((integration) => (
+                    <span key={integration}>
+                      <Plug size={14} aria-hidden="true" />
+                      {integration}
+                    </span>
+                  ))
+                ) : (
+                  <p>No integrations returned for this agent.</p>
+                )}
+              </div>
+            </section>
+
+            <section className="agent-detail-section">
+              <h3>Timestamps</h3>
+              <dl className="agent-detail-grid">
+                <div><dt>Created</dt><dd>{formatDate(selectedAgent.createdAt)}</dd></div>
+                <div><dt>Relative</dt><dd>{formatRelativeDate(selectedAgent.createdAt)}</dd></div>
+              </dl>
+            </section>
+          </>
+        ) : (
+          <StateBlock state="empty" title="No agent selected" body="Select an agent row to inspect returned Partner API fields." />
+        )}
+      </aside>
+    </div>
+  );
 }
 
 function OverviewContent() {
