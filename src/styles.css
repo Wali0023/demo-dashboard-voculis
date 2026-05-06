@@ -631,6 +631,12 @@ tbody tr:last-child td {
   gap: 0.75rem;
 }
 
+.unsupported-action-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
 .field {
   display: grid;
   gap: 0.375rem;
