@@ -176,7 +176,7 @@ const routes: DashboardRoute[] = [
     path: "/templates",
     label: "Templates",
     title: "Templates",
-    description: "Template catalog browsing and backend-supported template actions.",
+    description: "Template catalog browsing with unsupported mutations disabled.",
     status: "fixture-first",
     icon: FileText,
   },
@@ -192,7 +192,7 @@ const routes: DashboardRoute[] = [
     path: "/agent-builder",
     label: "Agent Builder",
     title: "Agent Builder",
-    description: "Agent configuration flow; unsupported mutations stay demo-only.",
+    description: "Supported company, requirement, and agent creation flow.",
     status: "demo-only",
     icon: Wrench,
   },
@@ -200,7 +200,7 @@ const routes: DashboardRoute[] = [
     path: "/agents",
     label: "Agents",
     title: "Agents",
-    description: "Agent inventory, status visibility, and supported management actions.",
+    description: "Agent inventory and returned Partner API fields.",
     status: "fixture-first",
     icon: Bot,
   },
@@ -208,7 +208,7 @@ const routes: DashboardRoute[] = [
     path: "/integrations",
     label: "Integrations",
     title: "Integrations",
-    description: "Integration connection state and supported provider setup flows.",
+    description: "Integration connection state; setup mutations are demo-only.",
     status: "fixture-first",
     icon: Plug,
   },
@@ -216,7 +216,7 @@ const routes: DashboardRoute[] = [
     path: "/billing-settings",
     label: "Billing",
     title: "Billing & Settings",
-    description: "Billing visibility, API credentials, and workspace configuration.",
+    description: "Billing visibility and read-only API credential guidance.",
     status: "configuration",
     icon: CreditCard,
   },
@@ -224,7 +224,7 @@ const routes: DashboardRoute[] = [
     path: "/settings",
     label: "Settings",
     title: "Settings",
-    description: "Workspace defaults, user roles, and API demo guardrails.",
+    description: "Workspace defaults and API demo guardrails.",
     status: "configuration",
     icon: Settings,
   },
@@ -1058,18 +1058,18 @@ function formatAgentAccess(agent: Agent): string {
   }
 
   if (agent.access.type === "sip") {
-    return "SIP access";
+    return "SIP returned by API";
   }
 
   if (agent.access.type === "byoc") {
-    return "BYOC";
+    return "BYOC returned by API";
   }
 
   if (agent.access.type === "phone_number") {
-    return "Phone number pending";
+    return "Phone number returned by API";
   }
 
-  return "No phone/SIP access";
+  return "No live phone/SIP provisioning";
 }
 
 function getAgentInitial(value: string): string {
@@ -1590,6 +1590,22 @@ function ActivityLabel({ icon, label }: { icon: ReactNode; label: string }) {
   );
 }
 
+function getDemoOnlyActions(route: DashboardRoute): string[] {
+  if (route.path === "/integrations") {
+    return ["Add New Endpoint", "Save Integration Config"];
+  }
+
+  if (route.path === "/billing-settings") {
+    return ["Rotate API Key", "Export CSV"];
+  }
+
+  if (route.path === "/settings") {
+    return ["Delete Company", "Delete Agent"];
+  }
+
+  return ["Unsupported Mutation"];
+}
+
 function formatRelativeDate(value: string): string {
   const timestamp = new Date(value).getTime();
 
@@ -1620,7 +1636,7 @@ function AgentBuilderContent() {
     fallbackNumber: "",
     greetingScript: "Hej, du har kommit till receptionen. Hur kan jag hjalpa dig?",
     handoffInstructions: "Collect name, phone number, reason for calling, and preferred callback time.",
-    intakeSource: "Manual intake",
+    intakeSource: "Manual intake only",
     integrationIds: [],
   });
   const [requirements, setRequirements] = useState<RequirementSummary | null>(null);
@@ -1940,6 +1956,11 @@ function AgentBuilderContent() {
                     </label>
                   ))}
                 </div>
+                <StateBlock
+                  state="empty"
+                  title="Document parsing not supported"
+                  body="Use manual requirement fields; binary PDF and DOCX intake is outside the Partner API demo surface."
+                />
                 <Button disabled={isChecking} onClick={() => void checkRequirements()} variant="primary">
                   <ShieldCheck size={16} aria-hidden="true" />
                   {isChecking ? "Checking" : "Check Requirements"}
@@ -1958,7 +1979,7 @@ function AgentBuilderContent() {
                   <div><dt>Company</dt><dd>{selectedCompany?.name ?? (form.company.name || "Not selected")}</dd></div>
                   <div><dt>Agent</dt><dd>{form.agentName}</dd></div>
                   <div><dt>Voice</dt><dd>{form.voice || selectedTemplate?.voice.name || "Not set"}</dd></div>
-                  <div><dt>Access</dt><dd>none</dd></div>
+                  <div><dt>Access</dt><dd>none - no live SIP/BYOC or phone-number fulfillment</dd></div>
                   <div><dt>Integrations</dt><dd>{form.integrationIds.length || "None"}</dd></div>
                 </dl>
                 <Button disabled={!canCreateAgent || isCreating} onClick={() => void createAgent()} variant="primary">
@@ -2054,6 +2075,7 @@ function BuilderTextArea({
 
 function ReusableSurface({ route }: { route: DashboardRoute }) {
   const Icon = route.icon;
+  const demoOnlyActions = getDemoOnlyActions(route);
 
   return (
     <div className="dashboard-stack">
@@ -2073,6 +2095,13 @@ function ReusableSurface({ route }: { route: DashboardRoute }) {
               value={voculisConfig.mode === "live" ? "Live Partner API" : "Fixture records"}
             />
             <Toggle label="Show unsupported actions" checked={false} />
+            <div className="unsupported-action-list">
+              {demoOnlyActions.map((action) => (
+                <Button key={action} demoOnly>
+                  {action}
+                </Button>
+              ))}
+            </div>
           </>
         }
         detail={
@@ -2097,7 +2126,7 @@ function ReusableSurface({ route }: { route: DashboardRoute }) {
             <StateBlock
               state="error"
               title="Unsupported backend action"
-              body="Controls remain disabled or explicitly labeled when Partner API support is missing."
+              body="Disabled demo-only controls do not call live Partner API endpoints."
             />
           </>
         }
