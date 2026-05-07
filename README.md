@@ -1,6 +1,6 @@
-# Voculis Partner API Demo Dashboard
+# Tele2 Demo Dashboard
 
-Fixture-first Vite + React + TypeScript dashboard for visually testing and demoing supported Voculis Partner API flows.
+Fixture-first Vite + React + TypeScript dashboard for visually testing and demoing supported Tele2 flows.
 
 ## Scripts
 
@@ -17,8 +17,8 @@ npm run build
 The app reads live API settings only from Vite environment variables:
 
 ```bash
-VITE_VOCULIS_API_BASE_URL=https://api.example.com
+VITE_VOCULIS_API_BASE_URL=http://localhost:3001
 VITE_VOCULIS_API_KEY=your-api-key
 ```
 
-Both values are optional. When either value is missing, the dashboard stays in fixture mode. Do not commit real API keys; use `.env.local` for local values.
+`VITE_VOCULIS_API_BASE_URL` is required for live mode. `VITE_VOCULIS_API_KEY` is optional (only needed when your API enforces bearer auth). When base URL is missing, the dashboard stays in fixture mode. Do not commit real API keys; use `.env.local` for local values.

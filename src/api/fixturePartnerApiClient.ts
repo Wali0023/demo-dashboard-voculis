@@ -116,7 +116,7 @@ const templates: ReceptionistTemplate[] = [
     ],
     voice: {
       name: "Linnea",
-      provider: "Voculis",
+      provider: "Tele2",
       locale: "Swedish (SE)",
     },
     integrations: [],
@@ -154,7 +154,7 @@ const templates: ReceptionistTemplate[] = [
     ],
     voice: {
       name: "Oskar",
-      provider: "Voculis",
+      provider: "Tele2",
       locale: "Swedish (SE)",
     },
     integrations: [],
@@ -192,7 +192,7 @@ const templates: ReceptionistTemplate[] = [
     ],
     voice: {
       name: "Maja",
-      provider: "Voculis",
+      provider: "Tele2",
       locale: "Swedish (SE)",
     },
     integrations: [],
@@ -207,6 +207,7 @@ let companies: Company[] = [
     organizationNumber: "559184-4421",
     city: "Stockholm",
     industry: "Tandvard",
+    description: "Privat tandvardsklinik med tidsbokning och allman support.",
     contactEmail: "drift@nordicdental.se",
     phoneNumber: "+46855501910",
     status: "active",
@@ -218,6 +219,7 @@ let companies: Company[] = [
     organizationNumber: "556772-1184",
     city: "Malmo",
     industry: "Fastighet",
+    description: "Fastighetsservice och felanmalan for bostadsrattforeningar.",
     contactEmail: "support@malmofastighet.se",
     phoneNumber: "+46405550125",
     status: "onboarding",
@@ -229,6 +231,7 @@ let companies: Company[] = [
     organizationNumber: "559004-7718",
     city: "Uppsala",
     industry: "Privat vard",
+    description: "Halsoklinik med tidsbokning, avbokning och patientfragor.",
     contactEmail: "kontakt@uppsalahalsa.se",
     phoneNumber: "+46185550183",
     status: "lead",
@@ -385,28 +388,29 @@ export function createFixturePartnerApiClient(): PartnerApiClient {
 }
 
 function createRequirement(input: RequirementInput): RequirementSummary {
-  const completedAnswers = Object.values(input.answers).filter((value) => {
-    if (Array.isArray(value)) {
-      return value.length > 0;
-    }
+  const requiredFieldMap: Record<string, string | undefined> = {
+    "company.name": input.fields.company?.name,
+    "company.description": input.fields.company?.description,
+    "agent.role": input.fields.agent?.role,
+    "agent.tasks": input.fields.agent?.tasks,
+    "voice.voiceId": input.fields.voice?.voiceId,
+    "voice.mainLanguageId": input.fields.voice?.mainLanguageId,
+  };
 
-    if (typeof value === "string") {
-      return value.trim().length > 0;
-    }
+  const missingFields = Object.entries(requiredFieldMap)
+    .filter(([, value]) => !(typeof value === "string" && value.trim().length > 0))
+    .map(([key]) => key);
+  const completedAnswers = Object.keys(requiredFieldMap).length - missingFields.length;
+  const canCreate = missingFields.length === 0;
 
-    return Boolean(value);
-  }).length;
   const requirement: RequirementSummary = {
     id: `req-${input.companyId}-${input.templateId}`,
     companyId: input.companyId,
     templateId: input.templateId,
-    sufficiency: completedAnswers >= 4 ? "sufficient" : "partial",
-    score: completedAnswers >= 4 ? 100 : Math.min(80, completedAnswers * 20),
-    canCreate: completedAnswers >= 4,
-    missingFields:
-      completedAnswers >= 4
-        ? []
-        : ["businessHours", "handoffInstructions"],
+    sufficiency: canCreate ? "sufficient" : completedAnswers > 0 ? "partial" : "insufficient",
+    score: Math.round((completedAnswers / Object.keys(requiredFieldMap).length) * 100),
+    canCreate,
+    missingFields,
     updatedAt: now,
   };
 

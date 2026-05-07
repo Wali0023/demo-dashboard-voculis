@@ -12,5 +12,5 @@ const apiKey = import.meta.env.VITE_VOCULIS_API_KEY?.trim() || null;
 export const voculisConfig: VoculisConfig = {
   apiBaseUrl,
   apiKey,
-  mode: apiBaseUrl && apiKey ? "live" : "fixture",
+  mode: apiBaseUrl ? "live" : "fixture",
 };

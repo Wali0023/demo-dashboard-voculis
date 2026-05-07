@@ -106,6 +106,8 @@ type AgentBuilderForm = {
   company: CompanyForm;
   agentName: string;
   voice: string;
+  voiceId: string;
+  mainLanguageId: string;
   businessHours: string;
   fallbackNumber: string;
   greetingScript: string;
@@ -119,6 +121,7 @@ type CompanyForm = {
   organizationNumber: string;
   city: string;
   industry: string;
+  description: string;
   contactEmail: string;
   phoneNumber: string;
   status: Company["status"];
@@ -129,6 +132,7 @@ const emptyCompanyForm: CompanyForm = {
   organizationNumber: "",
   city: "",
   industry: "",
+  description: "",
   contactEmail: "",
   phoneNumber: "",
   status: "lead",
@@ -182,8 +186,8 @@ const routes: DashboardRoute[] = [
   },
   {
     path: "/companies",
-    label: "Companies",
-    title: "Companies",
+    label: "Customers",
+    title: "Customers",
     description: "Company records, partner account mapping, and supported lookups.",
     status: "fixture-first",
     icon: Building2,
@@ -200,7 +204,7 @@ const routes: DashboardRoute[] = [
     path: "/agents",
     label: "Agents",
     title: "Agents",
-    description: "Agent inventory and returned Partner API fields.",
+    description: "Agent inventory and returned Tele2 fields.",
     status: "fixture-first",
     icon: Bot,
   },
@@ -239,8 +243,7 @@ function DashboardShell({ children }: { children: ReactNode }) {
             <Radio size={18} aria-hidden="true" />
           </div>
           <div>
-            <strong>Voculis</strong>
-            <span>Partner API</span>
+            <strong>Tele2</strong>
           </div>
         </div>
 
@@ -263,7 +266,7 @@ function DashboardShell({ children }: { children: ReactNode }) {
           </div>
           <div>
             <strong>Admin User</strong>
-            <span>admin@voculis.com</span>
+            <span>admin@tele2.com</span>
           </div>
         </div>
       </aside>
@@ -403,6 +406,7 @@ function companyToForm(company: Company): CompanyForm {
     organizationNumber: company.organizationNumber,
     city: company.city,
     industry: company.industry,
+    description: company.description,
     contactEmail: company.contactEmail,
     phoneNumber: company.phoneNumber,
     status: company.status,
@@ -415,6 +419,7 @@ function formToCompanyInput(form: CompanyForm): CompanyInput {
     organizationNumber: form.organizationNumber.trim(),
     city: form.city.trim(),
     industry: form.industry.trim(),
+    description: form.description.trim(),
     contactEmail: form.contactEmail.trim(),
     phoneNumber: form.phoneNumber.trim(),
     status: form.status,
@@ -427,6 +432,7 @@ function getCompanyPatch(input: CompanyInput): CompanyPatch {
     organizationNumber: input.organizationNumber,
     city: input.city,
     industry: input.industry,
+    description: input.description,
     contactEmail: input.contactEmail,
     phoneNumber: input.phoneNumber,
     status: input.status,
@@ -605,7 +611,7 @@ function CompaniesContent() {
 
         <div className="company-list">
           {snapshot.status === "loading" ? (
-            <StateBlock state="loading" title="Loading companies" body="Fetching Partner API company records." />
+            <StateBlock state="loading" title="Loading companies" body="Fetching Tele2 company records." />
           ) : filteredCompanies.length ? (
             filteredCompanies.map((company) => {
               const linkedAgents =
@@ -642,7 +648,7 @@ function CompaniesContent() {
           <StateBlock
             state="error"
             title="Company request issue"
-            body={snapshot.errors[0]?.message ?? "Partner API company data could not be loaded."}
+            body={snapshot.errors[0]?.message ?? "Tele2 company data could not be loaded."}
           />
         ) : null}
 
@@ -654,7 +660,7 @@ function CompaniesContent() {
               </div>
               <div>
                 <h2>{formMode === "create" ? "Create company" : selectedCompany?.name ?? "Company details"}</h2>
-                <p>{formMode === "create" ? "Add a supported Partner API company record." : selectedCompany?.organizationNumber}</p>
+                <p>{formMode === "create" ? "Add a supported Tele2 company record." : selectedCompany?.organizationNumber}</p>
               </div>
             </div>
             <div className="company-actions">
@@ -671,6 +677,7 @@ function CompaniesContent() {
             <CompanyField label="Organization number" value={form.organizationNumber} onChange={(value) => updateField("organizationNumber", value)} />
             <CompanyField label="City" value={form.city} onChange={(value) => updateField("city", value)} />
             <CompanyField label="Industry" value={form.industry} onChange={(value) => updateField("industry", value)} />
+            <CompanyField label="Description" value={form.description} onChange={(value) => updateField("description", value)} />
             <CompanyField label="Contact email" type="email" value={form.contactEmail} onChange={(value) => updateField("contactEmail", value)} />
             <CompanyField label="Phone number" value={form.phoneNumber} onChange={(value) => updateField("phoneNumber", value)} />
             <label className="company-field">
@@ -704,7 +711,7 @@ function CompaniesContent() {
           <div className="panel-head">
             <div>
               <h2>Linked Agents</h2>
-              <p>Agents are read from supported company-scoped Partner API data.</p>
+              <p>Agents are read from supported company-scoped Tele2 data.</p>
             </div>
           </div>
           <div className="linked-agent-grid">
@@ -727,7 +734,7 @@ function CompaniesContent() {
                 </article>
               ))
             ) : (
-              <StateBlock state="empty" title="No linked agents" body="This company does not have Partner API agents yet." />
+              <StateBlock state="empty" title="No linked agents" body="This company does not have Tele2 agents yet." />
             )}
           </div>
         </section>
@@ -748,9 +755,13 @@ function TemplatesContent() {
 
     partnerApiClient.getTemplates().then((result) => {
       if (isActive) {
+        const partnerTemplates = (result.data ?? []).filter(
+          (template) => template.source === "partner",
+        );
+
         setSnapshot({
           status: "ready",
-          templates: result.data ?? [],
+          templates: partnerTemplates,
           error: result.error,
         });
       }
@@ -793,7 +804,7 @@ function TemplatesContent() {
         <div className="templates-toolbar">
           <div>
             <h2>Agent Templates</h2>
-            <p>Browse supported Partner API templates and inspect required setup.</p>
+            <p>Browse supported Tele2 templates and inspect required setup.</p>
           </div>
           <div className="templates-controls">
             <label className="search-field">
@@ -1034,6 +1045,23 @@ async function loadAgentsSnapshot(): Promise<AgentsSnapshot> {
   };
 }
 
+function agentsSnapshotFromUnhandledError(error: unknown): AgentsSnapshot {
+  return {
+    status: "ready",
+    companies: [],
+    templates: [],
+    integrations: [],
+    agents: [],
+    errors: [
+      {
+        code: "network_error",
+        message: error instanceof Error ? error.message : "Unexpected agent loading error.",
+        details: error,
+      },
+    ],
+  };
+}
+
 function getAgentStatusTone(
   status: Agent["status"],
 ): "success" | "warning" | "error" | "info" | "neutral" {
@@ -1086,12 +1114,20 @@ function AgentsContent() {
   useEffect(() => {
     let isActive = true;
 
-    loadAgentsSnapshot().then((nextSnapshot) => {
-      if (isActive) {
-        setSnapshot(nextSnapshot);
-        setSelectedId(nextSnapshot.status === "ready" ? nextSnapshot.agents[0]?.id ?? null : null);
-      }
-    });
+    loadAgentsSnapshot()
+      .then((nextSnapshot) => {
+        if (isActive) {
+          setSnapshot(nextSnapshot);
+          setSelectedId(nextSnapshot.status === "ready" ? nextSnapshot.agents[0]?.id ?? null : null);
+        }
+      })
+      .catch((error) => {
+        if (isActive) {
+          const nextSnapshot = agentsSnapshotFromUnhandledError(error);
+          setSnapshot(nextSnapshot);
+          setSelectedId(null);
+        }
+      });
 
     return () => {
       isActive = false;
@@ -1192,9 +1228,9 @@ function AgentsContent() {
         </div>
 
         {snapshot.status === "loading" ? (
-          <StateBlock state="loading" title="Loading agents" body="Fetching company-scoped Partner API agents." />
+          <StateBlock state="loading" title="Loading agents" body="Fetching company-scoped Tele2 agents." />
         ) : snapshot.errors.length ? (
-          <StateBlock state="error" title="Agent request issue" body={snapshot.errors[0]?.message ?? "Partner API agent data could not be loaded."} />
+          <StateBlock state="error" title="Agent request issue" body={snapshot.errors[0]?.message ?? "Tele2 agent data could not be loaded."} />
         ) : null}
 
         <div className="agents-table-wrap">
@@ -1233,7 +1269,7 @@ function AgentsContent() {
               </tbody>
             </table>
           ) : (
-            <StateBlock state="empty" title="No matching agents" body="Adjust search or filters to inspect another Partner API agent." />
+            <StateBlock state="empty" title="No matching agents" body="Adjust search or filters to inspect another Tele2 agent." />
           )}
         </div>
       </section>
@@ -1305,7 +1341,7 @@ function AgentsContent() {
             </section>
           </>
         ) : (
-          <StateBlock state="empty" title="No agent selected" body="Select an agent row to inspect returned Partner API fields." />
+          <StateBlock state="empty" title="No agent selected" body="Select an agent row to inspect returned Tele2 fields." />
         )}
       </aside>
     </div>
@@ -1320,11 +1356,17 @@ function OverviewContent() {
   useEffect(() => {
     let isActive = true;
 
-    loadOverviewSnapshot().then((nextSnapshot) => {
-      if (isActive) {
-        setSnapshot(nextSnapshot);
-      }
-    });
+    loadOverviewSnapshot()
+      .then((nextSnapshot) => {
+        if (isActive) {
+          setSnapshot(nextSnapshot);
+        }
+      })
+      .catch((error) => {
+        if (isActive) {
+          setSnapshot(snapshotFromUnhandledError(error));
+        }
+      });
 
     return () => {
       isActive = false;
@@ -1400,6 +1442,24 @@ type OverviewSnapshot =
       errors: ApiError[];
     };
 
+function snapshotFromUnhandledError(error: unknown): OverviewSnapshot {
+  return {
+    status: "ready",
+    templates: [],
+    companies: [],
+    agents: [],
+    billing: null,
+    integrations: [],
+    errors: [
+      {
+        code: "network_error",
+        message: error instanceof Error ? error.message : "Unexpected overview loading error.",
+        details: error,
+      },
+    ],
+  };
+}
+
 async function loadOverviewSnapshot(): Promise<OverviewSnapshot> {
   const [templates, companies, billing, integrations] = await Promise.all([
     partnerApiClient.getTemplates(),
@@ -1450,7 +1510,7 @@ function getOverviewMetrics(snapshot: OverviewSnapshot) {
   const connectedIntegrations = snapshot.integrations.filter(
     (integration) => integration.status === "connected",
   ).length;
-  const usagePercent = snapshot.billing
+  const usagePercent = snapshot.billing && snapshot.billing.includedMinutes > 0
     ? Math.round((snapshot.billing.usedMinutes / snapshot.billing.includedMinutes) * 100)
     : 0;
 
@@ -1480,11 +1540,11 @@ function getConnectionState(snapshot: OverviewSnapshot): {
   if (snapshot.status === "loading") {
     return {
       state: "loading",
-      title: "Checking Partner API data",
+      title: "Checking Tele2 data",
       body: "Loading templates, companies, agents, billing, and integrations.",
       badge: "Checking",
       badgeTone: "info",
-      endpoint: "Partner API client",
+      endpoint: "Tele2 client",
     };
   }
 
@@ -1510,32 +1570,32 @@ function getConnectionState(snapshot: OverviewSnapshot): {
     return {
       state: "error",
       title: "Live connection issue",
-      body: snapshot.errors[0]?.message ?? "Partner API data could not be loaded.",
+      body: snapshot.errors[0]?.message ?? "Tele2 data could not be loaded.",
       badge: "Live error",
       badgeTone: "error",
-      endpoint: voculisConfig.apiBaseUrl ?? "Partner API",
+      endpoint: voculisConfig.apiBaseUrl ?? "Tele2",
     };
   }
 
   return {
     state: "empty",
-    title: "Live Partner API connected",
-    body: "Overview metrics are loaded from supported Partner API endpoints.",
+    title: "Live Tele2 connected",
+    body: "Overview metrics are loaded from supported Tele2 endpoints.",
     badge: "Live connected",
     badgeTone: "success",
-    endpoint: voculisConfig.apiBaseUrl ?? "Partner API",
+    endpoint: voculisConfig.apiBaseUrl ?? "Tele2",
   };
 }
 
 function getRecentActivity(snapshot: OverviewSnapshot): Array<Array<ReactNode>> {
   if (snapshot.status === "loading") {
-    return [["Loading Partner API events", "Overview", <Badge tone="info">Loading</Badge>, "Now"]];
+    return [["Loading Tele2 events", "Overview", <Badge tone="info">Loading</Badge>, "Now"]];
   }
 
   if (snapshot.errors.length) {
     return [
       [
-        "Partner API request failed",
+        "Tele2 request failed",
         snapshot.errors[0]?.code ?? "Connection",
         <Badge tone="error">Error</Badge>,
         "Now",
@@ -1632,6 +1692,8 @@ function AgentBuilderContent() {
     company: { ...emptyCompanyForm, status: "onboarding" },
     agentName: "Reception Assistant",
     voice: "",
+    voiceId: "",
+    mainLanguageId: "sv",
     businessHours: "Mon-Fri 08:00-17:00",
     fallbackNumber: "",
     greetingScript: "Hej, du har kommit till receptionen. Hur kan jag hjalpa dig?",
@@ -1657,7 +1719,9 @@ function AgentBuilderContent() {
         return;
       }
 
-      const templates = templatesResult.data ?? [];
+      const templates = (templatesResult.data ?? []).filter(
+        (template) => template.source === "partner",
+      );
       const companies = companiesResult.data ?? [];
       const integrations = integrationsResult.data ?? [];
       const firstTemplate = templates[0];
@@ -1679,6 +1743,7 @@ function AgentBuilderContent() {
         templateId: current.templateId || firstTemplate?.id || "",
         companyId: current.companyId || firstCompany?.id || "",
         voice: current.voice || firstTemplate?.voice.name || "",
+        voiceId: current.voiceId || firstTemplate?.voice.id || "",
         fallbackNumber: current.fallbackNumber || firstCompany?.phoneNumber || "",
       }));
     });
@@ -1712,6 +1777,38 @@ function AgentBuilderContent() {
     }));
     setFeedback(null);
   }
+
+  useEffect(() => {
+    let isActive = true;
+
+    if (!form.templateId) {
+      return () => {
+        isActive = false;
+      };
+    }
+
+    void partnerApiClient.getTemplate(form.templateId).then((result) => {
+      if (!isActive || result.error) {
+        return;
+      }
+
+      setForm((current) => {
+        if (current.templateId !== form.templateId) {
+          return current;
+        }
+
+        return {
+          ...current,
+          voice: result.data.voice.name || current.voice,
+          voiceId: result.data.voice.id || "",
+        };
+      });
+    });
+
+    return () => {
+      isActive = false;
+    };
+  }, [form.templateId]);
 
   async function ensureCompany(): Promise<Company | null> {
     if (form.companyMode === "existing") {
@@ -1748,6 +1845,8 @@ function AgentBuilderContent() {
       return;
     }
 
+    const templateVoiceId = form.voiceId.trim();
+
     setIsChecking(true);
     setFeedback(null);
     const company = await ensureCompany();
@@ -1760,15 +1859,31 @@ function AgentBuilderContent() {
     const result = await partnerApiClient.createRequirements({
       companyId: company.id,
       templateId: selectedTemplate.id,
-      answers: {
-        companyName: company.name,
-        businessHours: form.businessHours,
-        fallbackNumber: form.fallbackNumber,
-        greetingScript: form.greetingScript,
-        handoffInstructions: form.handoffInstructions,
-        intakeSource: form.intakeSource,
-        accessType: "none",
-        integrations: form.integrationIds,
+      intake: {
+        method: "manual",
+      },
+      fields: {
+        company: {
+          name: company.name,
+          description:
+            company.description.trim() ||
+            `${company.industry} company in ${company.city}. Contact: ${company.contactEmail}. Phone: ${company.phoneNumber}.`,
+        },
+        agent: {
+          name: form.agentName.trim() || `${company.name} Agent`,
+          role: "Receptionist",
+          tasks: form.handoffInstructions,
+          limitations: "Do not make commitments outside company policy.",
+          workflows: `Business hours: ${form.businessHours}. Fallback number: ${form.fallbackNumber}.`,
+          tone: "Swedish, friendly, concise",
+          greetingMessage: form.greetingScript,
+        },
+        voice: {
+          voiceId: templateVoiceId,
+          voiceName: form.voice || selectedTemplate.voice.name,
+          mainLanguageId: form.mainLanguageId.trim() || "sv",
+          mainLanguage: "Swedish",
+        },
       },
     });
 
@@ -1781,11 +1896,18 @@ function AgentBuilderContent() {
     }
 
     setRequirements(result.data);
+    const missingPreview = result.data.missingFields
+      .filter((field) => field.trim().length)
+      .slice(0, 5)
+      .join(", ");
+
     setFeedback({
       tone: result.data.canCreate ? "success" : "error",
       text: result.data.canCreate
         ? "Requirements are sufficient for safe demo creation."
-        : "Requirements are incomplete. Review the missing fields.",
+        : missingPreview
+          ? `Requirements are incomplete. Missing: ${missingPreview}${result.data.missingFields.length > 5 ? ", ..." : ""}`
+          : "Requirements are incomplete. Review the missing fields.",
     });
   }
 
@@ -1795,6 +1917,12 @@ function AgentBuilderContent() {
       return;
     }
 
+    if (!form.voiceId.trim()) {
+      setFeedback({ tone: "error", text: "Selected template is missing voiceId. Choose a template with a valid voiceId." });
+      return;
+    }
+
+    const templateVoiceId = form.voiceId.trim();
     const company = selectedCompany ?? (await ensureCompany());
 
     if (!company) {
@@ -1807,9 +1935,26 @@ function AgentBuilderContent() {
     const result = await partnerApiClient.createAgent({
       companyId: company.id,
       templateId: selectedTemplate.id,
+      intakeId: requirements.id,
       name: form.agentName.trim() || `${company.name} Agent`,
       voice: form.voice || selectedTemplate.voice.name,
       requirementsId: requirements.id,
+      fields: {
+        agent: {
+          greetingMessage: form.greetingScript,
+          role: "Receptionist",
+          tasks: form.handoffInstructions,
+          limitations: "Do not make commitments outside company policy.",
+          workflows: `Business hours: ${form.businessHours}. Fallback number: ${form.fallbackNumber}.`,
+          tone: "Swedish, friendly, concise",
+        },
+        voice: {
+          voiceId: templateVoiceId,
+          voiceName: form.voice || selectedTemplate.voice.name,
+          mainLanguageId: form.mainLanguageId.trim() || "sv",
+          mainLanguage: "Swedish",
+        },
+      },
       access: { type: "none" },
       integrations: form.integrationIds,
     });
@@ -1818,7 +1963,12 @@ function AgentBuilderContent() {
 
     if (result.error) {
       setCreatedAgent(null);
-      setFeedback({ tone: "error", text: result.error.message });
+      setFeedback({
+        tone: "error",
+        text: result.error.message.includes("voice_not_found") || result.error.message.includes("voice_id")
+          ? `Selected template voice was rejected by ElevenLabs. Template: ${selectedTemplate.name}. voiceId: ${templateVoiceId}. ${result.error.message}`
+          : result.error.message,
+      });
       return;
     }
 
@@ -1848,7 +1998,7 @@ function AgentBuilderContent() {
         <div className="agent-builder-grid">
           <section className="builder-main-panel">
             {snapshot.errors.length ? (
-              <StateBlock state="error" title="Builder request issue" body={snapshot.errors[0]?.message ?? "Partner API data could not be loaded."} />
+              <StateBlock state="error" title="Builder request issue" body={snapshot.errors[0]?.message ?? "Tele2 data could not be loaded."} />
             ) : null}
 
             {step === "template" ? (
@@ -1916,6 +2066,7 @@ function AgentBuilderContent() {
                     <BuilderInput label="Organization number" value={form.company.organizationNumber} onChange={(value) => updateBuilderCompany("organizationNumber", value)} />
                     <BuilderInput label="City" value={form.company.city} onChange={(value) => updateBuilderCompany("city", value)} />
                     <BuilderInput label="Industry" value={form.company.industry} onChange={(value) => updateBuilderCompany("industry", value)} />
+                    <BuilderTextArea label="Description" value={form.company.description} onChange={(value) => updateBuilderCompany("description", value)} />
                     <BuilderInput label="Contact email" type="email" value={form.company.contactEmail} onChange={(value) => updateBuilderCompany("contactEmail", value)} />
                     <BuilderInput label="Phone number" value={form.company.phoneNumber} onChange={(value) => updateBuilderCompany("phoneNumber", value)} />
                   </div>
@@ -1932,6 +2083,8 @@ function AgentBuilderContent() {
                 <div className="builder-form-grid">
                   <BuilderInput label="Agent name" value={form.agentName} onChange={(value) => updateBuilderField("agentName", value)} />
                   <BuilderInput label="Voice" value={form.voice} onChange={(value) => updateBuilderField("voice", value)} />
+                  <BuilderInput label="Voice ID" value={form.voiceId || "(missing on template)"} onChange={() => undefined} />
+                  <BuilderInput label="Main language ID" value={form.mainLanguageId} onChange={(value) => updateBuilderField("mainLanguageId", value)} />
                   <BuilderInput label="Business hours" value={form.businessHours} onChange={(value) => updateBuilderField("businessHours", value)} />
                   <BuilderInput label="Fallback number" value={form.fallbackNumber} onChange={(value) => updateBuilderField("fallbackNumber", value)} />
                   <BuilderTextArea label="Greeting script" value={form.greetingScript} onChange={(value) => updateBuilderField("greetingScript", value)} />
@@ -1959,7 +2112,7 @@ function AgentBuilderContent() {
                 <StateBlock
                   state="empty"
                   title="Document parsing not supported"
-                  body="Use manual requirement fields; binary PDF and DOCX intake is outside the Partner API demo surface."
+                  body="Use manual requirement fields; binary PDF and DOCX intake is outside the Tele2 demo surface."
                 />
                 <Button disabled={isChecking} onClick={() => void checkRequirements()} variant="primary">
                   <ShieldCheck size={16} aria-hidden="true" />
@@ -2091,8 +2244,8 @@ function ReusableSurface({ route }: { route: DashboardRoute }) {
             <TextInput label="Search" placeholder={`Search ${route.label.toLowerCase()}`} />
             <SelectField
               label="Dataset"
-              options={["Fixture records", "Live Partner API"]}
-              value={voculisConfig.mode === "live" ? "Live Partner API" : "Fixture records"}
+              options={["Fixture records", "Live Tele2"]}
+              value={voculisConfig.mode === "live" ? "Live Tele2" : "Fixture records"}
             />
             <Toggle label="Show unsupported actions" checked={false} />
             <div className="unsupported-action-list">
@@ -2126,7 +2279,7 @@ function ReusableSurface({ route }: { route: DashboardRoute }) {
             <StateBlock
               state="error"
               title="Unsupported backend action"
-              body="Disabled demo-only controls do not call live Partner API endpoints."
+              body="Disabled demo-only controls do not call live Tele2 endpoints."
             />
           </>
         }

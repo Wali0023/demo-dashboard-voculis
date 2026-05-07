@@ -52,6 +52,7 @@ export type TemplateRequirement = {
 };
 
 export type TemplateVoice = {
+  id?: string;
   name: string;
   provider: string;
   locale: string;
@@ -68,7 +69,33 @@ export type TemplateIntegration = {
 export type RequirementInput = {
   companyId: string;
   templateId: string;
-  answers: Record<string, string | number | boolean | string[]>;
+  intake?: {
+    method: "manual" | "website" | "document";
+    text?: string;
+    documentText?: string;
+    websiteUrl?: string;
+  };
+  fields: {
+    company?: {
+      name?: string;
+      description?: string;
+    };
+    agent?: {
+      name?: string;
+      role?: string;
+      tasks?: string;
+      limitations?: string;
+      workflows?: string;
+      tone?: string;
+      greetingMessage?: string;
+    };
+    voice?: {
+      voiceId?: string;
+      voiceName?: string;
+      mainLanguageId?: string;
+      mainLanguage?: string;
+    };
+  };
 };
 
 export type RequirementSummary = {
@@ -88,6 +115,7 @@ export type Company = {
   organizationNumber: string;
   city: string;
   industry: string;
+  description: string;
   contactEmail: string;
   phoneNumber: string;
   status: "lead" | "onboarding" | "active" | "paused";
@@ -101,9 +129,26 @@ export type CompanyPatch = Partial<CompanyInput>;
 export type AgentInput = {
   companyId: string;
   templateId: string;
+  intakeId?: string;
   name: string;
   voice: string;
   requirementsId?: string;
+  fields?: {
+    agent?: {
+      greetingMessage?: string;
+      role?: string;
+      tasks?: string;
+      limitations?: string;
+      workflows?: string;
+      tone?: string;
+    };
+    voice?: {
+      voiceId?: string;
+      voiceName?: string;
+      mainLanguageId?: string;
+      mainLanguage?: string;
+    };
+  };
   access: {
     type: "none" | "sip" | "byoc" | "phone_number";
   };
