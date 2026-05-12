@@ -111,6 +111,7 @@ export type RequirementInput = {
       additionalLanguageIds?: string[];
       additionalLanguages?: string[];
     };
+    tools?: AgentToolConfiguration;
   };
 };
 
@@ -171,6 +172,7 @@ export type AgentInput = {
     type: "none" | "sip" | "byoc" | "phone_number";
   };
   integrations: string[];
+  toolConfiguration?: AgentToolConfiguration;
 };
 
 export type Agent = AgentInput & {
@@ -198,6 +200,50 @@ export type Integration = {
   connectedAt?: string;
 };
 
+export type TransferContact = {
+  id: string;
+  name: string;
+  phoneNumber: string;
+  scenario: string;
+};
+
+export type EmailContact = {
+  id: string;
+  name: string;
+  email: string;
+  scenario: string;
+};
+
+export type AgentToolConfiguration = {
+  transferContacts: TransferContact[];
+  emailContacts: EmailContact[];
+};
+
+export type TransferToolTestInput = {
+  companyId: string;
+  templateId: string;
+  agentName: string;
+  contacts: TransferContact[];
+  dryRun: boolean;
+};
+
+export type EmailToolTestInput = {
+  companyId: string;
+  templateId: string;
+  agentName: string;
+  recipients: EmailContact[];
+  dryRun: boolean;
+};
+
+export type ToolTestResult = {
+  id: string;
+  status: "success" | "failed";
+  message: string;
+  testedAt: string;
+  dryRun: boolean;
+  details?: unknown;
+};
+
 export type PartnerApiClient = {
   mode: ApiMode;
   getTemplates: () => Promise<ApiResult<ReceptionistTemplate[]>>;
@@ -216,6 +262,12 @@ export type PartnerApiClient = {
   ) => Promise<ApiResult<Company>>;
   getAgents: (companyId: string) => Promise<ApiResult<Agent[]>>;
   createAgent: (input: AgentInput) => Promise<ApiResult<Agent>>;
+  testTransferCall: (
+    input: TransferToolTestInput,
+  ) => Promise<ApiResult<ToolTestResult>>;
+  testSendEmail: (
+    input: EmailToolTestInput,
+  ) => Promise<ApiResult<ToolTestResult>>;
   getBilling: () => Promise<ApiResult<BillingSummary>>;
   getIntegrations: () => Promise<ApiResult<Integration[]>>;
 };

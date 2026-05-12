@@ -21,6 +21,7 @@ import {
   Settings,
   ShieldCheck,
   Tag,
+  Trash2,
   User,
   Wrench,
   X,
@@ -52,10 +53,13 @@ import type {
   Company,
   CompanyInput,
   CompanyPatch,
+  EmailContact,
   Integration,
   Language,
   ReceptionistTemplate,
   RequirementSummary,
+  ToolTestResult,
+  TransferContact,
   Voice,
 } from "./api";
 import { voculisConfig } from "./config/voculisConfig";
@@ -66,6 +70,21 @@ const emptyTemplates: ReceptionistTemplate[] = [];
 const emptyIntegrations: Integration[] = [];
 const emptyVoices: Voice[] = [];
 const emptyLanguages: Language[] = [];
+
+const SWEDISH_MOBILE_PHONE_REGEX = /^\+467\d{8}$/;
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const TOOL_IDS = {
+  transferCall: "transferCall",
+  sendEmail: "sendEmail",
+} as const;
+
+type AgentToolId = (typeof TOOL_IDS)[keyof typeof TOOL_IDS];
+
+type ToolTestFeedback = {
+  status: "idle" | "loading" | "success" | "error";
+  message: string;
+  result?: ToolTestResult;
+};
 
 type TemplateSnapshot =
   | { status: "loading" }
@@ -121,6 +140,9 @@ type AgentBuilderForm = {
   handoffInstructions: string;
   intakeSource: string;
   integrationIds: string[];
+  enabledToolIds: AgentToolId[];
+  transferContacts: TransferContact[];
+  emailContacts: EmailContact[];
 };
 
 type CompanyForm = {
@@ -1144,6 +1166,37 @@ function formatAgentAccess(agent: Agent): string {
   return "No live phone/SIP provisioning";
 }
 
+function formatAgentToolConfiguration(agent: Agent): string {
+  const transferCount = agent.toolConfiguration?.transferContacts.length ?? 0;
+  const emailCount = agent.toolConfiguration?.emailContacts.length ?? 0;
+
+  return [
+    transferCount ? `Överföra samtal (${transferCount})` : "",
+    emailCount ? `Skicka mail (${emailCount})` : "",
+  ].filter(Boolean).join(", ");
+}
+
+function getAgentToolSearchText(agent: Agent): string {
+  const toolConfiguration = agent.toolConfiguration;
+
+  if (!toolConfiguration) {
+    return "";
+  }
+
+  return [
+    ...toolConfiguration.transferContacts.flatMap((contact) => [
+      contact.name,
+      contact.phoneNumber,
+      contact.scenario,
+    ]),
+    ...toolConfiguration.emailContacts.flatMap((contact) => [
+      contact.name,
+      contact.email,
+      contact.scenario,
+    ]),
+  ].join(" ");
+}
+
 function getAgentInitial(value: string): string {
   return value.trim()[0]?.toUpperCase() ?? "A";
 }
@@ -1210,6 +1263,7 @@ function AgentsContent() {
           company?.name,
           template?.name,
           agent.integrations.map((id) => integrationById.get(id)?.provider ?? id).join(" "),
+          getAgentToolSearchText(agent),
         ]
           .join(" ")
           .toLowerCase()
@@ -1288,6 +1342,7 @@ function AgentsContent() {
                   <th>Status</th>
                   <th>Phone/SIP</th>
                   <th>Integrations</th>
+                  <th>Tools</th>
                 </tr>
               </thead>
               <tbody>
@@ -1308,6 +1363,7 @@ function AgentsContent() {
                     <td><Badge tone={getAgentStatusTone(agent.status)}>{agent.status}</Badge></td>
                     <td>{formatAgentAccess(agent)}</td>
                     <td>{agent.integrations.length || "None"}</td>
+                    <td>{formatAgentToolConfiguration(agent) || "None"}</td>
                   </tr>
                 ))}
               </tbody>
@@ -1374,6 +1430,38 @@ function AgentsContent() {
                   <p>No integrations returned for this agent.</p>
                 )}
               </div>
+            </section>
+
+            <section className="agent-detail-section">
+              <h3>Åtaganden/verktyg</h3>
+              {selectedAgent.toolConfiguration &&
+              (selectedAgent.toolConfiguration.transferContacts.length ||
+                selectedAgent.toolConfiguration.emailContacts.length) ? (
+                <div className="agent-tool-detail">
+                  {selectedAgent.toolConfiguration.transferContacts.length ? (
+                    <div>
+                      <strong>Överföra samtal</strong>
+                      {selectedAgent.toolConfiguration.transferContacts.map((contact) => (
+                        <p key={contact.id}>
+                          {contact.name} - {contact.phoneNumber} - {contact.scenario}
+                        </p>
+                      ))}
+                    </div>
+                  ) : null}
+                  {selectedAgent.toolConfiguration.emailContacts.length ? (
+                    <div>
+                      <strong>Skicka mail</strong>
+                      {selectedAgent.toolConfiguration.emailContacts.map((contact) => (
+                        <p key={contact.id}>
+                          {contact.name} - {contact.email} - {contact.scenario}
+                        </p>
+                      ))}
+                    </div>
+                  ) : null}
+                </div>
+              ) : (
+                <p>No tool commitments returned for this agent.</p>
+              )}
             </section>
 
             <section className="agent-detail-section">
@@ -1726,6 +1814,161 @@ function formatRelativeDate(value: string): string {
   return `${days}d ago`;
 }
 
+function isFilled(value: string): boolean {
+  return value.trim().length > 0;
+}
+
+function isValidTransferPhone(phoneNumber: string): boolean {
+  return SWEDISH_MOBILE_PHONE_REGEX.test(phoneNumber.trim());
+}
+
+function isValidEmailAddress(email: string): boolean {
+  return EMAIL_REGEX.test(email.trim());
+}
+
+function isValidTransferContact(contact: TransferContact): boolean {
+  return (
+    isFilled(contact.name) &&
+    isValidTransferPhone(contact.phoneNumber) &&
+    isFilled(contact.scenario)
+  );
+}
+
+function isValidEmailContact(contact: EmailContact): boolean {
+  return (
+    isFilled(contact.name) &&
+    isValidEmailAddress(contact.email) &&
+    isFilled(contact.scenario)
+  );
+}
+
+function normalizeTransferContact(contact: TransferContact): TransferContact {
+  return {
+    ...contact,
+    name: contact.name.trim(),
+    phoneNumber: contact.phoneNumber.trim(),
+    scenario: contact.scenario.trim(),
+  };
+}
+
+function normalizeEmailContact(contact: EmailContact): EmailContact {
+  return {
+    ...contact,
+    name: contact.name.trim(),
+    email: contact.email.trim(),
+    scenario: contact.scenario.trim(),
+  };
+}
+
+function createTransferContact(): TransferContact {
+  return {
+    id: `transfer-${Date.now()}-${Math.random().toString(16).slice(2)}`,
+    name: "",
+    phoneNumber: "",
+    scenario: "",
+  };
+}
+
+function createEmailContact(): EmailContact {
+  return {
+    id: `email-${Date.now()}-${Math.random().toString(16).slice(2)}`,
+    name: "",
+    email: "",
+    scenario: "",
+  };
+}
+
+function hasEnabledTool(form: AgentBuilderForm, toolId: AgentToolId): boolean {
+  return form.enabledToolIds.includes(toolId);
+}
+
+function getTransferToolValidationMessage(form: AgentBuilderForm): string | null {
+  if (!form.transferContacts.length) {
+    return "Lägg till minst en person för Överföra samtal.";
+  }
+
+  if (!form.transferContacts.every(isValidTransferContact)) {
+    return "Fyll i namn, telefonnummer i formatet +467xxxxxxxx och scenario för varje person som kan få ett samtal.";
+  }
+
+  return null;
+}
+
+function getEmailToolValidationMessage(form: AgentBuilderForm): string | null {
+  if (!form.emailContacts.length) {
+    return "Lägg till minst en mottagare för Skicka mail.";
+  }
+
+  if (!form.emailContacts.every(isValidEmailContact)) {
+    return "Fyll i namn, giltig e-postadress och scenario för varje mottagare som kan få mail.";
+  }
+
+  return null;
+}
+
+function getToolValidationMessage(form: AgentBuilderForm): string | null {
+  if (hasEnabledTool(form, TOOL_IDS.transferCall)) {
+    const transferMessage = getTransferToolValidationMessage(form);
+
+    if (transferMessage) {
+      return transferMessage;
+    }
+  }
+
+  if (hasEnabledTool(form, TOOL_IDS.sendEmail)) {
+    const emailMessage = getEmailToolValidationMessage(form);
+
+    if (emailMessage) {
+      return emailMessage;
+    }
+  }
+
+  return null;
+}
+
+function getSelectedToolConfiguration(form: AgentBuilderForm) {
+  return {
+    transferContacts: hasEnabledTool(form, TOOL_IDS.transferCall)
+      ? form.transferContacts.map(normalizeTransferContact)
+      : [],
+    emailContacts: hasEnabledTool(form, TOOL_IDS.sendEmail)
+      ? form.emailContacts.map(normalizeEmailContact)
+      : [],
+  };
+}
+
+function getToolInstructionSummary(form: AgentBuilderForm): string {
+  const toolConfiguration = getSelectedToolConfiguration(form);
+  const lines: string[] = [];
+
+  if (toolConfiguration.transferContacts.length) {
+    lines.push("Överföra samtal:");
+    toolConfiguration.transferContacts.forEach((contact) => {
+      lines.push(`- ${contact.name}, ${contact.phoneNumber}. Scenario: ${contact.scenario}`);
+    });
+  }
+
+  if (toolConfiguration.emailContacts.length) {
+    lines.push("Skicka mail:");
+    toolConfiguration.emailContacts.forEach((contact) => {
+      lines.push(`- ${contact.name}, ${contact.email}. Scenario: ${contact.scenario}`);
+    });
+  }
+
+  return lines.join("\n");
+}
+
+function getBuilderWorkflows(form: AgentBuilderForm): string {
+  const toolSummary = getToolInstructionSummary(form);
+
+  return [
+    `Business hours: ${form.businessHours}. Fallback number: ${form.fallbackNumber}.`,
+    toolSummary ? `Åtaganden/verktyg:\n${toolSummary}` : "",
+  ]
+    .filter(Boolean)
+    .join("\n\n");
+}
+
 function AgentBuilderContent() {
   const [snapshot, setSnapshot] = useState<AgentBuilderSnapshot>({ status: "loading" });
   const [step, setStep] = useState<BuilderStep>("template");
@@ -1745,10 +1988,15 @@ function AgentBuilderContent() {
     handoffInstructions: "Collect name, phone number, reason for calling, and preferred callback time.",
     intakeSource: "Manual intake only",
     integrationIds: [],
+    enabledToolIds: [],
+    transferContacts: [],
+    emailContacts: [],
   });
   const [requirements, setRequirements] = useState<RequirementSummary | null>(null);
   const [feedback, setFeedback] = useState<{ tone: "success" | "error"; text: string } | null>(null);
   const [createdAgent, setCreatedAgent] = useState<Agent | null>(null);
+  const [transferToolTest, setTransferToolTest] = useState<ToolTestFeedback | null>(null);
+  const [emailToolTest, setEmailToolTest] = useState<ToolTestFeedback | null>(null);
   const [isChecking, setIsChecking] = useState(false);
   const [isCreating, setIsCreating] = useState(false);
 
@@ -1857,6 +2105,11 @@ function AgentBuilderContent() {
   const canCreateAgent = Boolean(requirements?.canCreate || requirements?.sufficiency === "sufficient");
   const steps: BuilderStep[] = ["template", "company", "requirements", "review"];
 
+  function resetToolTests() {
+    setTransferToolTest(null);
+    setEmailToolTest(null);
+  }
+
   function updateBuilderField<K extends keyof AgentBuilderForm>(
     key: K,
     value: AgentBuilderForm[K],
@@ -1864,6 +2117,7 @@ function AgentBuilderContent() {
     setForm((current) => ({ ...current, [key]: value }));
     setCreatedAgent(null);
     setFeedback(null);
+    resetToolTests();
   }
 
   function selectBuilderVoice(voiceId: string) {
@@ -1946,6 +2200,198 @@ function AgentBuilderContent() {
       company: { ...current.company, [key]: value },
     }));
     setFeedback(null);
+    resetToolTests();
+  }
+
+  function toggleBuilderTool(toolId: AgentToolId) {
+    setForm((current) => {
+      const enabledToolIds = current.enabledToolIds.includes(toolId)
+        ? current.enabledToolIds.filter((id) => id !== toolId)
+        : [...current.enabledToolIds, toolId];
+
+      return { ...current, enabledToolIds };
+    });
+    setCreatedAgent(null);
+    setFeedback(null);
+    resetToolTests();
+  }
+
+  function addTransferContact() {
+    setForm((current) => ({
+      ...current,
+      transferContacts: [...current.transferContacts, createTransferContact()],
+    }));
+    setCreatedAgent(null);
+    setFeedback(null);
+    resetToolTests();
+  }
+
+  function updateTransferContact(
+    id: string,
+    field: keyof TransferContact,
+    value: string,
+  ) {
+    setForm((current) => ({
+      ...current,
+      transferContacts: current.transferContacts.map((contact) =>
+        contact.id === id ? { ...contact, [field]: value } : contact,
+      ),
+    }));
+    setCreatedAgent(null);
+    setFeedback(null);
+    resetToolTests();
+  }
+
+  function removeTransferContact(id: string) {
+    setForm((current) => ({
+      ...current,
+      transferContacts: current.transferContacts.filter((contact) => contact.id !== id),
+    }));
+    setCreatedAgent(null);
+    setFeedback(null);
+    resetToolTests();
+  }
+
+  function addEmailContact() {
+    setForm((current) => ({
+      ...current,
+      emailContacts: [...current.emailContacts, createEmailContact()],
+    }));
+    setCreatedAgent(null);
+    setFeedback(null);
+    resetToolTests();
+  }
+
+  function updateEmailContact(
+    id: string,
+    field: keyof EmailContact,
+    value: string,
+  ) {
+    setForm((current) => ({
+      ...current,
+      emailContacts: current.emailContacts.map((contact) =>
+        contact.id === id ? { ...contact, [field]: value } : contact,
+      ),
+    }));
+    setCreatedAgent(null);
+    setFeedback(null);
+    resetToolTests();
+  }
+
+  function removeEmailContact(id: string) {
+    setForm((current) => ({
+      ...current,
+      emailContacts: current.emailContacts.filter((contact) => contact.id !== id),
+    }));
+    setCreatedAgent(null);
+    setFeedback(null);
+    resetToolTests();
+  }
+
+  async function testTransferCallTool() {
+    if (!selectedTemplate) {
+      setTransferToolTest({
+        status: "error",
+        message: "Välj en template innan du testar API:t.",
+      });
+      return;
+    }
+
+    const companyId = selectedCompany?.id || form.companyId;
+
+    if (!companyId) {
+      setTransferToolTest({
+        status: "error",
+        message: "Välj ett befintligt företag eller kör kravchecken innan API-testet.",
+      });
+      return;
+    }
+
+    const validationMessage = getTransferToolValidationMessage(form);
+
+    if (validationMessage) {
+      setTransferToolTest({ status: "error", message: validationMessage });
+      return;
+    }
+
+    setTransferToolTest({
+      status: "loading",
+      message: "Testar överförings-API...",
+    });
+
+    const result = await partnerApiClient.testTransferCall({
+      companyId,
+      templateId: selectedTemplate.id,
+      agentName: form.agentName.trim() || "Reception Assistant",
+      contacts: form.transferContacts.map(normalizeTransferContact),
+      dryRun: true,
+    });
+
+    setTransferToolTest(
+      result.error
+        ? {
+            status: "error",
+            message: result.error.message,
+          }
+        : {
+            status: "success",
+            message: result.data.message,
+            result: result.data,
+          },
+    );
+  }
+
+  async function testSendEmailTool() {
+    if (!selectedTemplate) {
+      setEmailToolTest({
+        status: "error",
+        message: "Välj en template innan du testar API:t.",
+      });
+      return;
+    }
+
+    const companyId = selectedCompany?.id || form.companyId;
+
+    if (!companyId) {
+      setEmailToolTest({
+        status: "error",
+        message: "Välj ett befintligt företag eller kör kravchecken innan API-testet.",
+      });
+      return;
+    }
+
+    const validationMessage = getEmailToolValidationMessage(form);
+
+    if (validationMessage) {
+      setEmailToolTest({ status: "error", message: validationMessage });
+      return;
+    }
+
+    setEmailToolTest({
+      status: "loading",
+      message: "Testar mail-API...",
+    });
+
+    const result = await partnerApiClient.testSendEmail({
+      companyId,
+      templateId: selectedTemplate.id,
+      agentName: form.agentName.trim() || "Reception Assistant",
+      recipients: form.emailContacts.map(normalizeEmailContact),
+      dryRun: true,
+    });
+
+    setEmailToolTest(
+      result.error
+        ? {
+            status: "error",
+            message: result.error.message,
+          }
+        : {
+            status: "success",
+            message: result.data.message,
+            result: result.data,
+          },
+    );
   }
 
   useEffect(() => {
@@ -2017,9 +2463,17 @@ function AgentBuilderContent() {
       return;
     }
 
+    const toolValidationMessage = getToolValidationMessage(form);
+
+    if (toolValidationMessage) {
+      setFeedback({ tone: "error", text: toolValidationMessage });
+      return;
+    }
+
     const templateVoiceId = form.voiceId.trim();
     const voiceName = selectedVoice?.name || form.voice || selectedTemplate.voice.name;
     const languageFields = getBuilderLanguageFields();
+    const toolConfiguration = getSelectedToolConfiguration(form);
 
     setIsChecking(true);
     setFeedback(null);
@@ -2048,7 +2502,7 @@ function AgentBuilderContent() {
           role: "Receptionist",
           tasks: form.handoffInstructions,
           limitations: "Do not make commitments outside company policy.",
-          workflows: `Business hours: ${form.businessHours}. Fallback number: ${form.fallbackNumber}.`,
+          workflows: getBuilderWorkflows(form),
           tone: "Swedish, friendly, concise",
           greetingMessage: form.greetingScript,
         },
@@ -2057,6 +2511,7 @@ function AgentBuilderContent() {
           voiceName,
           ...languageFields,
         },
+        tools: toolConfiguration,
       },
     });
 
@@ -2095,9 +2550,17 @@ function AgentBuilderContent() {
       return;
     }
 
+    const toolValidationMessage = getToolValidationMessage(form);
+
+    if (toolValidationMessage) {
+      setFeedback({ tone: "error", text: toolValidationMessage });
+      return;
+    }
+
     const templateVoiceId = form.voiceId.trim();
     const voiceName = selectedVoice?.name || form.voice || selectedTemplate.voice.name;
     const languageFields = getBuilderLanguageFields();
+    const toolConfiguration = getSelectedToolConfiguration(form);
     const company = selectedCompany ?? (await ensureCompany());
 
     if (!company) {
@@ -2120,7 +2583,7 @@ function AgentBuilderContent() {
           role: "Receptionist",
           tasks: form.handoffInstructions,
           limitations: "Do not make commitments outside company policy.",
-          workflows: `Business hours: ${form.businessHours}. Fallback number: ${form.fallbackNumber}.`,
+          workflows: getBuilderWorkflows(form),
           tone: "Swedish, friendly, concise",
         },
         voice: {
@@ -2131,6 +2594,7 @@ function AgentBuilderContent() {
       },
       access: { type: "none" },
       integrations: form.integrationIds,
+      toolConfiguration,
     });
 
     setIsCreating(false);
@@ -2299,6 +2763,20 @@ function AgentBuilderContent() {
                   <BuilderTextArea label="Greeting script" value={form.greetingScript} onChange={(value) => updateBuilderField("greetingScript", value)} />
                   <BuilderTextArea label="Handoff instructions" value={form.handoffInstructions} onChange={(value) => updateBuilderField("handoffInstructions", value)} />
                 </div>
+                <CommitmentToolsSection
+                  form={form}
+                  emailTest={emailToolTest}
+                  onAddEmailContact={addEmailContact}
+                  onAddTransferContact={addTransferContact}
+                  onRemoveEmailContact={removeEmailContact}
+                  onRemoveTransferContact={removeTransferContact}
+                  onTestEmail={testSendEmailTool}
+                  onTestTransfer={testTransferCallTool}
+                  onToggleTool={toggleBuilderTool}
+                  onUpdateEmailContact={updateEmailContact}
+                  onUpdateTransferContact={updateTransferContact}
+                  transferTest={transferToolTest}
+                />
                 <div className="integration-picker">
                   {integrations.map((integration) => (
                     <label key={integration.id}>
@@ -2345,6 +2823,19 @@ function AgentBuilderContent() {
                   <div><dt>Additional languages</dt><dd>{selectedAdditionalLanguages.length ? selectedAdditionalLanguages.map(getLanguageLabel).join(", ") : "None"}</dd></div>
                   <div><dt>Access</dt><dd>none - no live SIP/BYOC or phone-number fulfillment</dd></div>
                   <div><dt>Integrations</dt><dd>{form.integrationIds.length || "None"}</dd></div>
+                  <div>
+                    <dt>Åtaganden/verktyg</dt>
+                    <dd>
+                      {[
+                        hasEnabledTool(form, TOOL_IDS.transferCall)
+                          ? `Överföra samtal (${form.transferContacts.length})`
+                          : null,
+                        hasEnabledTool(form, TOOL_IDS.sendEmail)
+                          ? `Skicka mail (${form.emailContacts.length})`
+                          : null,
+                      ].filter(Boolean).join(", ") || "None"}
+                    </dd>
+                  </div>
                 </dl>
                 <Button disabled={!canCreateAgent || isCreating} onClick={() => void createAgent()} variant="primary">
                   <Bot size={16} aria-hidden="true" />
@@ -2397,6 +2888,290 @@ function AgentBuilderContent() {
           </aside>
         </div>
       )}
+    </div>
+  );
+}
+
+function CommitmentToolsSection({
+  emailTest,
+  form,
+  onAddEmailContact,
+  onAddTransferContact,
+  onRemoveEmailContact,
+  onRemoveTransferContact,
+  onTestEmail,
+  onTestTransfer,
+  onToggleTool,
+  onUpdateEmailContact,
+  onUpdateTransferContact,
+  transferTest,
+}: {
+  emailTest: ToolTestFeedback | null;
+  form: AgentBuilderForm;
+  onAddEmailContact: () => void;
+  onAddTransferContact: () => void;
+  onRemoveEmailContact: (id: string) => void;
+  onRemoveTransferContact: (id: string) => void;
+  onTestEmail: () => void;
+  onTestTransfer: () => void;
+  onToggleTool: (toolId: AgentToolId) => void;
+  onUpdateEmailContact: (id: string, field: keyof EmailContact, value: string) => void;
+  onUpdateTransferContact: (id: string, field: keyof TransferContact, value: string) => void;
+  transferTest: ToolTestFeedback | null;
+}) {
+  const transferEnabled = hasEnabledTool(form, TOOL_IDS.transferCall);
+  const emailEnabled = hasEnabledTool(form, TOOL_IDS.sendEmail);
+
+  return (
+    <section className="commitment-tools">
+      <div className="panel-head compact">
+        <div>
+          <h2>
+            <Wrench size={18} aria-hidden="true" />
+            Åtaganden/verktyg
+          </h2>
+          <p>Välj vilka verktyg agenten får använda och när de ska användas.</p>
+        </div>
+        <Badge tone={form.enabledToolIds.length ? "info" : "neutral"}>
+          {form.enabledToolIds.length || "Inga"} valda
+        </Badge>
+      </div>
+
+      <div className="tool-toggle-grid">
+        <label className={transferEnabled ? "tool-toggle-card selected" : "tool-toggle-card"}>
+          <input
+            checked={transferEnabled}
+            onChange={() => onToggleTool(TOOL_IDS.transferCall)}
+            type="checkbox"
+          />
+          <span className="tool-toggle-icon">
+            <Phone size={18} aria-hidden="true" />
+          </span>
+          <span>
+            <strong>Överföra samtal</strong>
+            <small>Skicka vidare samtal till rätt person i rätt scenario.</small>
+          </span>
+        </label>
+
+        <label className={emailEnabled ? "tool-toggle-card selected" : "tool-toggle-card"}>
+          <input
+            checked={emailEnabled}
+            onChange={() => onToggleTool(TOOL_IDS.sendEmail)}
+            type="checkbox"
+          />
+          <span className="tool-toggle-icon">
+            <Mail size={18} aria-hidden="true" />
+          </span>
+          <span>
+            <strong>Skicka mail</strong>
+            <small>Skicka ärenden eller sammanfattningar till valda mottagare.</small>
+          </span>
+        </label>
+      </div>
+
+      {transferEnabled ? (
+        <div className="tool-config-panel">
+          <div className="tool-config-head">
+            <div>
+              <h3>Överföra samtal</h3>
+              <p>Namn, telefonnummer och scenario krävs för varje person.</p>
+            </div>
+            <div className="tool-config-actions">
+              <Button
+                disabled={transferTest?.status === "loading"}
+                onClick={() => void onTestTransfer()}
+              >
+                <ShieldCheck size={16} aria-hidden="true" />
+                {transferTest?.status === "loading" ? "Testar" : "Testa API"}
+              </Button>
+              <Button onClick={onAddTransferContact}>
+                <Plus size={16} aria-hidden="true" />
+                Lägg till person
+              </Button>
+            </div>
+          </div>
+
+          <ToolTestFeedbackBlock feedback={transferTest} />
+
+          {form.transferContacts.length ? (
+            <div className="tool-contact-list">
+              {form.transferContacts.map((contact) => (
+                <article className="tool-contact-card" key={contact.id}>
+                  <div className="tool-contact-card-head">
+                    <strong>{contact.name || "Ny person"}</strong>
+                    <button
+                      aria-label="Ta bort person"
+                      className="icon-action danger"
+                      onClick={() => onRemoveTransferContact(contact.id)}
+                      type="button"
+                    >
+                      <Trash2 size={16} aria-hidden="true" />
+                    </button>
+                  </div>
+                  <div className="tool-contact-grid">
+                    <label className="tool-contact-field">
+                      <span>Namn</span>
+                      <input
+                        aria-invalid={contact.name.trim().length > 0 && !isFilled(contact.name)}
+                        onChange={(event) => onUpdateTransferContact(contact.id, "name", event.target.value)}
+                        placeholder="t.ex. Supportchef"
+                        value={contact.name}
+                      />
+                    </label>
+                    <label className="tool-contact-field">
+                      <span>Telefonnummer</span>
+                      <input
+                        aria-invalid={contact.phoneNumber.trim().length > 0 && !isValidTransferPhone(contact.phoneNumber)}
+                        inputMode="tel"
+                        onChange={(event) => onUpdateTransferContact(contact.id, "phoneNumber", event.target.value)}
+                        placeholder="+467xxxxxxxx"
+                        type="tel"
+                        value={contact.phoneNumber}
+                      />
+                      {contact.phoneNumber.trim().length > 0 && !isValidTransferPhone(contact.phoneNumber) ? (
+                        <small className="field-error">Använd formatet +467xxxxxxxx.</small>
+                      ) : null}
+                    </label>
+                  </div>
+                  <label className="tool-contact-field">
+                    <span>Scenario</span>
+                    <textarea
+                      aria-invalid={contact.scenario.trim().length > 0 && !isFilled(contact.scenario)}
+                      onChange={(event) => onUpdateTransferContact(contact.id, "scenario", event.target.value)}
+                      placeholder="t.ex. Överför bara samtalet om kunden uttrycker att de vill prata med en chef"
+                      rows={3}
+                      value={contact.scenario}
+                    />
+                  </label>
+                </article>
+              ))}
+            </div>
+          ) : (
+            <StateBlock
+              state="empty"
+              title="Inga personer tillagda"
+              body="Lägg till minst en person som agenten kan överföra samtal till."
+            />
+          )}
+        </div>
+      ) : null}
+
+      {emailEnabled ? (
+        <div className="tool-config-panel">
+          <div className="tool-config-head">
+            <div>
+              <h3>Skicka mail</h3>
+              <p>Namn, e-postadress och scenario krävs för varje mottagare.</p>
+            </div>
+            <div className="tool-config-actions">
+              <Button
+                disabled={emailTest?.status === "loading"}
+                onClick={() => void onTestEmail()}
+              >
+                <ShieldCheck size={16} aria-hidden="true" />
+                {emailTest?.status === "loading" ? "Testar" : "Testa API"}
+              </Button>
+              <Button onClick={onAddEmailContact}>
+                <Plus size={16} aria-hidden="true" />
+                Lägg till mottagare
+              </Button>
+            </div>
+          </div>
+
+          <ToolTestFeedbackBlock feedback={emailTest} />
+
+          {form.emailContacts.length ? (
+            <div className="tool-contact-list">
+              {form.emailContacts.map((contact) => (
+                <article className="tool-contact-card" key={contact.id}>
+                  <div className="tool-contact-card-head">
+                    <strong>{contact.name || "Ny mottagare"}</strong>
+                    <button
+                      aria-label="Ta bort mottagare"
+                      className="icon-action danger"
+                      onClick={() => onRemoveEmailContact(contact.id)}
+                      type="button"
+                    >
+                      <Trash2 size={16} aria-hidden="true" />
+                    </button>
+                  </div>
+                  <div className="tool-contact-grid">
+                    <label className="tool-contact-field">
+                      <span>Namn</span>
+                      <input
+                        onChange={(event) => onUpdateEmailContact(contact.id, "name", event.target.value)}
+                        placeholder="t.ex. Supportteam"
+                        value={contact.name}
+                      />
+                    </label>
+                    <label className="tool-contact-field">
+                      <span>E-postadress</span>
+                      <input
+                        aria-invalid={contact.email.trim().length > 0 && !isValidEmailAddress(contact.email)}
+                        autoComplete="email"
+                        inputMode="email"
+                        onChange={(event) => onUpdateEmailContact(contact.id, "email", event.target.value)}
+                        placeholder="support@example.com"
+                        value={contact.email}
+                      />
+                      {contact.email.trim().length > 0 && !isValidEmailAddress(contact.email) ? (
+                        <small className="field-error">Ange en giltig e-postadress.</small>
+                      ) : null}
+                    </label>
+                  </div>
+                  <label className="tool-contact-field">
+                    <span>Scenario</span>
+                    <textarea
+                      onChange={(event) => onUpdateEmailContact(contact.id, "scenario", event.target.value)}
+                      placeholder="t.ex. Använd detta verktyg när du tagit emot ett supportärende"
+                      rows={3}
+                      value={contact.scenario}
+                    />
+                  </label>
+                </article>
+              ))}
+            </div>
+          ) : (
+            <StateBlock
+              state="empty"
+              title="Inga mottagare tillagda"
+              body="Lägg till minst en mottagare som agenten kan skicka mail till."
+            />
+          )}
+        </div>
+      ) : null}
+    </section>
+  );
+}
+
+function ToolTestFeedbackBlock({
+  feedback,
+}: {
+  feedback: ToolTestFeedback | null;
+}) {
+  if (!feedback) {
+    return null;
+  }
+
+  return (
+    <div
+      aria-live="polite"
+      className={`tool-test-feedback tool-test-feedback-${feedback.status}`}
+    >
+      <strong>
+        {feedback.status === "loading"
+          ? "API-test pågår"
+          : feedback.status === "success"
+            ? "API-test lyckades"
+            : "API-test misslyckades"}
+      </strong>
+      <p>{feedback.message}</p>
+      {feedback.result ? (
+        <small>
+          {feedback.result.dryRun ? "Dry run" : "Live action"} -{" "}
+          {formatDate(feedback.result.testedAt)}
+        </small>
+      ) : null}
     </div>
   );
 }
