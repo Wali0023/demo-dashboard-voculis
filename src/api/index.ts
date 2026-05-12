@@ -13,10 +13,12 @@ export type {
   CompanyInput,
   CompanyPatch,
   Integration,
+  Language,
   PartnerApiClient,
   ReceptionistTemplate,
   RequirementInput,
   RequirementSummary,
+  Voice,
 } from "./types";
 
 export function createPartnerApiClient(): PartnerApiClient {

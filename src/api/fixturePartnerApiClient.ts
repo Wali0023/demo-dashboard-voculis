@@ -4,13 +4,69 @@ import type {
   BillingSummary,
   Company,
   Integration,
+  Language,
   PartnerApiClient,
   ReceptionistTemplate,
   RequirementInput,
   RequirementSummary,
+  Voice,
 } from "./types";
 
 const now = "2026-05-05T12:00:00.000Z";
+
+const languages: Language[] = [
+  {
+    id: "sv",
+    name: "Swedish",
+    nativeName: "Svenska",
+  },
+  {
+    id: "en",
+    name: "English",
+    nativeName: "English",
+  },
+  {
+    id: "da",
+    name: "Danish",
+    nativeName: "Dansk",
+  },
+  {
+    id: "nb",
+    name: "Norwegian Bokmal",
+    nativeName: "Norsk bokmal",
+  },
+];
+
+const voices: Voice[] = [
+  {
+    id: "voice-alva",
+    name: "Alva",
+    displayName: "Alva - Swedish Receptionist",
+    provider: "ElevenLabs",
+    locale: "sv-SE",
+  },
+  {
+    id: "voice-linnea",
+    name: "Linnea",
+    displayName: "Linnea - Clinic Receptionist",
+    provider: "Tele2",
+    locale: "sv-SE",
+  },
+  {
+    id: "voice-oskar",
+    name: "Oskar",
+    displayName: "Oskar - Property Service",
+    provider: "Tele2",
+    locale: "sv-SE",
+  },
+  {
+    id: "voice-maja",
+    name: "Maja",
+    displayName: "Maja - Booking Assistant",
+    provider: "Tele2",
+    locale: "sv-SE",
+  },
+];
 
 const templates: ReceptionistTemplate[] = [
   {
@@ -62,9 +118,10 @@ const templates: ReceptionistTemplate[] = [
       },
     ],
     voice: {
+      id: "voice-alva",
       name: "Alva",
       provider: "ElevenLabs",
-      locale: "Swedish (SE)",
+      locale: "sv-SE",
     },
     integrations: [
       {
@@ -115,9 +172,10 @@ const templates: ReceptionistTemplate[] = [
       },
     ],
     voice: {
+      id: "voice-linnea",
       name: "Linnea",
       provider: "Tele2",
-      locale: "Swedish (SE)",
+      locale: "sv-SE",
     },
     integrations: [],
     updatedAt: "2026-04-28T09:30:00.000Z",
@@ -153,9 +211,10 @@ const templates: ReceptionistTemplate[] = [
       },
     ],
     voice: {
+      id: "voice-oskar",
       name: "Oskar",
       provider: "Tele2",
-      locale: "Swedish (SE)",
+      locale: "sv-SE",
     },
     integrations: [],
     updatedAt: "2026-04-24T13:10:00.000Z",
@@ -191,9 +250,10 @@ const templates: ReceptionistTemplate[] = [
       },
     ],
     voice: {
+      id: "voice-maja",
       name: "Maja",
       provider: "Tele2",
-      locale: "Swedish (SE)",
+      locale: "sv-SE",
     },
     integrations: [],
     updatedAt: "2026-04-20T15:45:00.000Z",
@@ -334,6 +394,8 @@ export function createFixturePartnerApiClient(): PartnerApiClient {
         ? ok({ ...template })
         : notFound("Template was not found in fixture data.");
     },
+    getVoices: () => ok([...voices]),
+    getLanguages: () => ok([...languages]),
     createRequirements: (input) => ok(createRequirement(input)),
     getCompanies: () => ok([...companies]),
     createCompany: (input) => {

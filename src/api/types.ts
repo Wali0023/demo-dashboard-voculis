@@ -58,6 +58,20 @@ export type TemplateVoice = {
   locale: string;
 };
 
+export type Voice = {
+  id: string;
+  name: string;
+  displayName: string;
+  provider: string;
+  locale: string;
+};
+
+export type Language = {
+  id: string;
+  name: string;
+  nativeName: string;
+};
+
 export type TemplateIntegration = {
   id: string;
   name: string;
@@ -94,6 +108,8 @@ export type RequirementInput = {
       voiceName?: string;
       mainLanguageId?: string;
       mainLanguage?: string;
+      additionalLanguageIds?: string[];
+      additionalLanguages?: string[];
     };
   };
 };
@@ -147,6 +163,8 @@ export type AgentInput = {
       voiceName?: string;
       mainLanguageId?: string;
       mainLanguage?: string;
+      additionalLanguageIds?: string[];
+      additionalLanguages?: string[];
     };
   };
   access: {
@@ -184,6 +202,8 @@ export type PartnerApiClient = {
   mode: ApiMode;
   getTemplates: () => Promise<ApiResult<ReceptionistTemplate[]>>;
   getTemplate: (templateId: string) => Promise<ApiResult<ReceptionistTemplate>>;
+  getVoices: () => Promise<ApiResult<Voice[]>>;
+  getLanguages: () => Promise<ApiResult<Language[]>>;
   createRequirements: (
     input: RequirementInput,
   ) => Promise<ApiResult<RequirementSummary>>;

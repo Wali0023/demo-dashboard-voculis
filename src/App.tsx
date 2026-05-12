@@ -53,8 +53,10 @@ import type {
   CompanyInput,
   CompanyPatch,
   Integration,
+  Language,
   ReceptionistTemplate,
   RequirementSummary,
+  Voice,
 } from "./api";
 import { voculisConfig } from "./config/voculisConfig";
 
@@ -62,6 +64,8 @@ const emptyAgents: Agent[] = [];
 const emptyCompanies: Company[] = [];
 const emptyTemplates: ReceptionistTemplate[] = [];
 const emptyIntegrations: Integration[] = [];
+const emptyVoices: Voice[] = [];
+const emptyLanguages: Language[] = [];
 
 type TemplateSnapshot =
   | { status: "loading" }
@@ -94,6 +98,8 @@ type AgentBuilderSnapshot =
       templates: ReceptionistTemplate[];
       companies: Company[];
       integrations: Integration[];
+      voices: Voice[];
+      languages: Language[];
       errors: ApiError[];
     };
 
@@ -108,6 +114,7 @@ type AgentBuilderForm = {
   voice: string;
   voiceId: string;
   mainLanguageId: string;
+  additionalLanguageIds: string[];
   businessHours: string;
   fallbackNumber: string;
   greetingScript: string;
@@ -137,6 +144,43 @@ const emptyCompanyForm: CompanyForm = {
   phoneNumber: "",
   status: "lead",
 };
+
+function getTemplateVoiceChoice(
+  template: ReceptionistTemplate | null | undefined,
+  voices: Voice[],
+): Voice | null {
+  if (!template) {
+    return voices[0] ?? null;
+  }
+
+  const templateVoiceId = template.voice.id;
+
+  if (templateVoiceId) {
+    const matchingVoice = voices.find((voice) => voice.id === templateVoiceId);
+
+    return matchingVoice ?? {
+      id: templateVoiceId,
+      name: template.voice.name,
+      displayName: template.voice.name,
+      provider: template.voice.provider,
+      locale: template.voice.locale,
+    };
+  }
+
+  return voices.find((voice) => voice.name === template.voice.name) ?? voices[0] ?? null;
+}
+
+function getVoiceLabel(voice: Voice): string {
+  return voice.displayName;
+}
+
+function getLanguageLabel(language: Language): string {
+  if (language.nativeName === language.name) {
+    return language.name;
+  }
+
+  return `${language.name} (${language.nativeName})`;
+}
 
 export function App() {
   return (
@@ -502,7 +546,7 @@ function CompaniesContent() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const companies = snapshot.status === "ready" ? snapshot.companies : [];
+  const companies = snapshot.status === "ready" ? snapshot.companies : emptyCompanies;
   const filteredCompanies = useMemo(
     () =>
       companies.filter((company) =>
@@ -1694,6 +1738,7 @@ function AgentBuilderContent() {
     voice: "",
     voiceId: "",
     mainLanguageId: "sv",
+    additionalLanguageIds: [],
     businessHours: "Mon-Fri 08:00-17:00",
     fallbackNumber: "",
     greetingScript: "Hej, du har kommit till receptionen. Hur kan jag hjalpa dig?",
@@ -1714,7 +1759,9 @@ function AgentBuilderContent() {
       partnerApiClient.getTemplates(),
       partnerApiClient.getCompanies(),
       partnerApiClient.getIntegrations(),
-    ]).then(([templatesResult, companiesResult, integrationsResult]) => {
+      partnerApiClient.getVoices(),
+      partnerApiClient.getLanguages(),
+    ]).then(([templatesResult, companiesResult, integrationsResult, voicesResult, languagesResult]) => {
       if (!isActive) {
         return;
       }
@@ -1724,26 +1771,35 @@ function AgentBuilderContent() {
       );
       const companies = companiesResult.data ?? [];
       const integrations = integrationsResult.data ?? [];
+      const voices = voicesResult.data ?? [];
+      const languages = languagesResult.data ?? [];
       const firstTemplate = templates[0];
       const firstCompany = companies[0];
+      const firstVoice = getTemplateVoiceChoice(firstTemplate, voices);
+      const firstLanguage = languages[0];
 
       setSnapshot({
         status: "ready",
         templates,
         companies,
         integrations,
+        voices,
+        languages,
         errors: [
           templatesResult.error,
           companiesResult.error,
           integrationsResult.error,
+          voicesResult.error,
+          languagesResult.error,
         ].filter(Boolean) as ApiError[],
       });
       setForm((current) => ({
         ...current,
         templateId: current.templateId || firstTemplate?.id || "",
         companyId: current.companyId || firstCompany?.id || "",
-        voice: current.voice || firstTemplate?.voice.name || "",
-        voiceId: current.voiceId || firstTemplate?.voice.id || "",
+        voice: current.voice || firstVoice?.name || "",
+        voiceId: current.voiceId || firstVoice?.id || "",
+        mainLanguageId: current.mainLanguageId || firstLanguage?.id || "sv",
         fallbackNumber: current.fallbackNumber || firstCompany?.phoneNumber || "",
       }));
     });
@@ -1756,8 +1812,48 @@ function AgentBuilderContent() {
   const templates = snapshot.status === "ready" ? snapshot.templates : [];
   const companies = snapshot.status === "ready" ? snapshot.companies : [];
   const integrations = snapshot.status === "ready" ? snapshot.integrations : [];
+  const voices = snapshot.status === "ready" ? snapshot.voices : emptyVoices;
+  const languages = snapshot.status === "ready" ? snapshot.languages : emptyLanguages;
   const selectedTemplate = templates.find((template) => template.id === form.templateId) ?? null;
   const selectedCompany = companies.find((company) => company.id === form.companyId) ?? null;
+  const selectedVoice = voices.find((voice) => voice.id === form.voiceId) ?? null;
+  const voiceOptions =
+    form.voiceId && !selectedVoice
+      ? [
+          {
+            id: form.voiceId,
+            name: form.voice || selectedTemplate?.voice.name || "Template voice",
+            displayName: form.voice || selectedTemplate?.voice.name || "Template voice",
+            provider: selectedTemplate?.voice.provider || "Tele2",
+            locale: selectedTemplate?.voice.locale || "sv-SE",
+          },
+          ...voices,
+        ]
+      : voices;
+  const selectedMainLanguage =
+    languages.find((language) => language.id === form.mainLanguageId) ?? null;
+  const languageOptions =
+    form.mainLanguageId && !selectedMainLanguage
+      ? [
+          {
+            id: form.mainLanguageId,
+            name: form.mainLanguageId,
+            nativeName: form.mainLanguageId,
+          },
+          ...languages,
+        ]
+      : languages;
+  const additionalLanguageOptions = languageOptions.filter(
+    (language) => language.id !== form.mainLanguageId,
+  );
+  const selectedAdditionalLanguages = form.additionalLanguageIds.map(
+    (languageId) =>
+      languageOptions.find((language) => language.id === languageId) ?? {
+        id: languageId,
+        name: languageId,
+        nativeName: languageId,
+      },
+  );
   const canCreateAgent = Boolean(requirements?.canCreate || requirements?.sufficiency === "sufficient");
   const steps: BuilderStep[] = ["template", "company", "requirements", "review"];
 
@@ -1768,6 +1864,80 @@ function AgentBuilderContent() {
     setForm((current) => ({ ...current, [key]: value }));
     setCreatedAgent(null);
     setFeedback(null);
+  }
+
+  function selectBuilderVoice(voiceId: string) {
+    const voice = voices.find((item) => item.id === voiceId);
+
+    setForm((current) => ({
+      ...current,
+      voiceId,
+      voice: voice?.name ?? current.voice,
+    }));
+    setCreatedAgent(null);
+    setFeedback(null);
+  }
+
+  function selectBuilderMainLanguage(languageId: string) {
+    setForm((current) => ({
+      ...current,
+      mainLanguageId: languageId,
+      additionalLanguageIds: current.additionalLanguageIds.filter((id) => id !== languageId),
+    }));
+    setCreatedAgent(null);
+    setFeedback(null);
+  }
+
+  function toggleBuilderAdditionalLanguage(languageId: string, checked: boolean) {
+    setForm((current) => {
+      const additionalLanguageIds = checked
+        ? Array.from(new Set([...current.additionalLanguageIds, languageId]))
+        : current.additionalLanguageIds.filter((id) => id !== languageId);
+
+      return {
+        ...current,
+        additionalLanguageIds: additionalLanguageIds.filter(
+          (id) => id !== current.mainLanguageId,
+        ),
+      };
+    });
+    setCreatedAgent(null);
+    setFeedback(null);
+  }
+
+  function selectBuilderTemplate(template: ReceptionistTemplate) {
+    const voice = getTemplateVoiceChoice(template, voices);
+
+    setForm((current) => ({
+      ...current,
+      templateId: template.id,
+      voice: voice?.name || current.voice,
+      voiceId: voice?.id || current.voiceId,
+    }));
+    setCreatedAgent(null);
+    setFeedback(null);
+  }
+
+  function getBuilderLanguageFields() {
+    const mainLanguageId = form.mainLanguageId.trim() || "sv";
+    const mainLanguage =
+      languageOptions.find((language) => language.id === mainLanguageId)?.name ||
+      mainLanguageId;
+    const additionalLanguageIds = form.additionalLanguageIds.filter(
+      (languageId) => languageId !== mainLanguageId,
+    );
+    const additionalLanguages = additionalLanguageIds.map(
+      (languageId) =>
+        languageOptions.find((language) => language.id === languageId)?.name ||
+        languageId,
+    );
+
+    return {
+      mainLanguageId,
+      mainLanguage,
+      additionalLanguageIds,
+      additionalLanguages,
+    };
   }
 
   function updateBuilderCompany<K extends keyof CompanyForm>(key: K, value: CompanyForm[K]) {
@@ -1797,10 +1967,12 @@ function AgentBuilderContent() {
           return current;
         }
 
+        const voice = getTemplateVoiceChoice(result.data, voices);
+
         return {
           ...current,
-          voice: result.data.voice.name || current.voice,
-          voiceId: result.data.voice.id || "",
+          voice: voice?.name || current.voice,
+          voiceId: voice?.id || "",
         };
       });
     });
@@ -1808,7 +1980,7 @@ function AgentBuilderContent() {
     return () => {
       isActive = false;
     };
-  }, [form.templateId]);
+  }, [form.templateId, voices]);
 
   async function ensureCompany(): Promise<Company | null> {
     if (form.companyMode === "existing") {
@@ -1846,6 +2018,8 @@ function AgentBuilderContent() {
     }
 
     const templateVoiceId = form.voiceId.trim();
+    const voiceName = selectedVoice?.name || form.voice || selectedTemplate.voice.name;
+    const languageFields = getBuilderLanguageFields();
 
     setIsChecking(true);
     setFeedback(null);
@@ -1880,9 +2054,8 @@ function AgentBuilderContent() {
         },
         voice: {
           voiceId: templateVoiceId,
-          voiceName: form.voice || selectedTemplate.voice.name,
-          mainLanguageId: form.mainLanguageId.trim() || "sv",
-          mainLanguage: "Swedish",
+          voiceName,
+          ...languageFields,
         },
       },
     });
@@ -1923,6 +2096,8 @@ function AgentBuilderContent() {
     }
 
     const templateVoiceId = form.voiceId.trim();
+    const voiceName = selectedVoice?.name || form.voice || selectedTemplate.voice.name;
+    const languageFields = getBuilderLanguageFields();
     const company = selectedCompany ?? (await ensureCompany());
 
     if (!company) {
@@ -1937,7 +2112,7 @@ function AgentBuilderContent() {
       templateId: selectedTemplate.id,
       intakeId: requirements.id,
       name: form.agentName.trim() || `${company.name} Agent`,
-      voice: form.voice || selectedTemplate.voice.name,
+      voice: voiceName,
       requirementsId: requirements.id,
       fields: {
         agent: {
@@ -1950,9 +2125,8 @@ function AgentBuilderContent() {
         },
         voice: {
           voiceId: templateVoiceId,
-          voiceName: form.voice || selectedTemplate.voice.name,
-          mainLanguageId: form.mainLanguageId.trim() || "sv",
-          mainLanguage: "Swedish",
+          voiceName,
+          ...languageFields,
         },
       },
       access: { type: "none" },
@@ -1966,7 +2140,7 @@ function AgentBuilderContent() {
       setFeedback({
         tone: "error",
         text: result.error.message.includes("voice_not_found") || result.error.message.includes("voice_id")
-          ? `Selected template voice was rejected by ElevenLabs. Template: ${selectedTemplate.name}. voiceId: ${templateVoiceId}. ${result.error.message}`
+          ? `Selected voice was rejected by ElevenLabs. Voice: ${voiceName}. voiceId: ${templateVoiceId}. ${result.error.message}`
           : result.error.message,
       });
       return;
@@ -1993,7 +2167,7 @@ function AgentBuilderContent() {
       </section>
 
       {snapshot.status === "loading" ? (
-        <StateBlock state="loading" title="Loading Agent Builder" body="Fetching templates, companies, and integrations." />
+        <StateBlock state="loading" title="Loading Agent Builder" body="Fetching templates, companies, voices, languages, and integrations." />
       ) : (
         <div className="agent-builder-grid">
           <section className="builder-main-panel">
@@ -2012,10 +2186,7 @@ function AgentBuilderContent() {
                     <button
                       className={template.id === form.templateId ? "builder-card selected" : "builder-card"}
                       key={template.id}
-                      onClick={() => {
-                        updateBuilderField("templateId", template.id);
-                        updateBuilderField("voice", template.voice.name);
-                      }}
+                      onClick={() => selectBuilderTemplate(template)}
                       type="button"
                     >
                       <strong>{template.name}</strong>
@@ -2082,9 +2253,47 @@ function AgentBuilderContent() {
                 </div>
                 <div className="builder-form-grid">
                   <BuilderInput label="Agent name" value={form.agentName} onChange={(value) => updateBuilderField("agentName", value)} />
-                  <BuilderInput label="Voice" value={form.voice} onChange={(value) => updateBuilderField("voice", value)} />
-                  <BuilderInput label="Voice ID" value={form.voiceId || "(missing on template)"} onChange={() => undefined} />
-                  <BuilderInput label="Main language ID" value={form.mainLanguageId} onChange={(value) => updateBuilderField("mainLanguageId", value)} />
+                  <BuilderSelect
+                    disabled={!voiceOptions.length}
+                    label="Voice"
+                    onChange={selectBuilderVoice}
+                    options={voiceOptions.map((voice) => ({
+                      label: getVoiceLabel(voice),
+                      value: voice.id,
+                    }))}
+                    value={form.voiceId}
+                  />
+                  <BuilderInput label="Voice ID" value={form.voiceId || "(no voice selected)"} onChange={() => undefined} />
+                  <BuilderSelect
+                    disabled={!languageOptions.length}
+                    label="Main language"
+                    onChange={selectBuilderMainLanguage}
+                    options={languageOptions.map((language) => ({
+                      label: getLanguageLabel(language),
+                      value: language.id,
+                    }))}
+                    value={form.mainLanguageId}
+                  />
+                  <div className="builder-field builder-field-wide">
+                    <span>Additional languages</span>
+                    <div className="language-picker">
+                      {additionalLanguageOptions.map((language) => (
+                        <label key={language.id}>
+                          <input
+                            checked={form.additionalLanguageIds.includes(language.id)}
+                            onChange={(event) =>
+                              toggleBuilderAdditionalLanguage(
+                                language.id,
+                                event.target.checked,
+                              )
+                            }
+                            type="checkbox"
+                          />
+                          {getLanguageLabel(language)}
+                        </label>
+                      ))}
+                    </div>
+                  </div>
                   <BuilderInput label="Business hours" value={form.businessHours} onChange={(value) => updateBuilderField("businessHours", value)} />
                   <BuilderInput label="Fallback number" value={form.fallbackNumber} onChange={(value) => updateBuilderField("fallbackNumber", value)} />
                   <BuilderTextArea label="Greeting script" value={form.greetingScript} onChange={(value) => updateBuilderField("greetingScript", value)} />
@@ -2131,7 +2340,9 @@ function AgentBuilderContent() {
                   <div><dt>Template</dt><dd>{selectedTemplate?.name ?? "Not selected"}</dd></div>
                   <div><dt>Company</dt><dd>{selectedCompany?.name ?? (form.company.name || "Not selected")}</dd></div>
                   <div><dt>Agent</dt><dd>{form.agentName}</dd></div>
-                  <div><dt>Voice</dt><dd>{form.voice || selectedTemplate?.voice.name || "Not set"}</dd></div>
+                  <div><dt>Voice</dt><dd>{selectedVoice ? getVoiceLabel(selectedVoice) : form.voice || selectedTemplate?.voice.name || "Not set"}</dd></div>
+                  <div><dt>Main language</dt><dd>{selectedMainLanguage ? getLanguageLabel(selectedMainLanguage) : form.mainLanguageId}</dd></div>
+                  <div><dt>Additional languages</dt><dd>{selectedAdditionalLanguages.length ? selectedAdditionalLanguages.map(getLanguageLabel).join(", ") : "None"}</dd></div>
                   <div><dt>Access</dt><dd>none - no live SIP/BYOC or phone-number fulfillment</dd></div>
                   <div><dt>Integrations</dt><dd>{form.integrationIds.length || "None"}</dd></div>
                 </dl>
@@ -2205,6 +2416,33 @@ function BuilderInput({
     <label className="builder-field">
       <span>{label}</span>
       <input onChange={(event) => onChange(event.target.value)} type={type} value={value} />
+    </label>
+  );
+}
+
+function BuilderSelect({
+  disabled = false,
+  label,
+  onChange,
+  options,
+  value,
+}: {
+  disabled?: boolean;
+  label: string;
+  onChange: (value: string) => void;
+  options: Array<{ label: string; value: string }>;
+  value: string;
+}) {
+  return (
+    <label className="builder-field">
+      <span>{label}</span>
+      <select disabled={disabled} onChange={(event) => onChange(event.target.value)} value={value}>
+        {options.map((option) => (
+          <option key={option.value} value={option.value}>
+            {option.label}
+          </option>
+        ))}
+      </select>
     </label>
   );
 }

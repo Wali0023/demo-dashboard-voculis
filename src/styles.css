@@ -1477,7 +1477,9 @@ tbody tr:last-child td {
 .builder-card span,
 .builder-segmented,
 .integration-picker,
-.integration-picker label {
+.integration-picker label,
+.language-picker,
+.language-picker label {
   display: flex;
   align-items: center;
   gap: 0.5rem;
@@ -1536,6 +1538,7 @@ tbody tr:last-child td {
 }
 
 .builder-field input,
+.builder-field select,
 .builder-field textarea {
   width: 100%;
   border: 1px solid var(--outline);
@@ -1545,7 +1548,8 @@ tbody tr:last-child td {
   padding: 0.75rem;
 }
 
-.builder-field input {
+.builder-field input,
+.builder-field select {
   min-height: 2.5rem;
 }
 
@@ -1553,14 +1557,16 @@ tbody tr:last-child td {
   resize: vertical;
 }
 
-.integration-picker {
+.integration-picker,
+.language-picker {
   border: 1px solid var(--outline);
   border-radius: 0.5rem;
   background: var(--surface);
   padding: 0.875rem;
 }
 
-.integration-picker label {
+.integration-picker label,
+.language-picker label {
   font-size: 0.8125rem;
   font-weight: 700;
 }

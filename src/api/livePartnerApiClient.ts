@@ -7,10 +7,12 @@ import type {
   Company,
   CompanyInput,
   Integration,
+  Language,
   PartnerApiClient,
   ReceptionistTemplate,
   RequirementInput,
   RequirementSummary,
+  Voice,
 } from "./types";
 
 type LiveClientConfig = {
@@ -52,6 +54,32 @@ export function createLivePartnerApiClient(
           error: null,
         };
       }),
+    getVoices: async () => {
+      const result = await request<unknown>("/voices");
+      const mapped = mapArrayResult<Record<string, unknown>>(result, "voices");
+
+      if (mapped.error) {
+        return mapped;
+      }
+
+      return {
+        data: mapped.data.map((item) => normalizeVoice(item)).filter((voice): voice is Voice => Boolean(voice)),
+        error: null,
+      };
+    },
+    getLanguages: async () => {
+      const result = await request<unknown>("/languages");
+      const mapped = mapArrayResult<Record<string, unknown>>(result, "languages");
+
+      if (mapped.error) {
+        return mapped;
+      }
+
+      return {
+        data: mapped.data.map((item) => normalizeLanguage(item)).filter((language): language is Language => Boolean(language)),
+        error: null,
+      };
+    },
     createRequirements: async (input) => {
       const result = await request<unknown>("/requirements", {
         method: "POST",
@@ -181,6 +209,10 @@ function mapArrayResult<T>(
     return { data: data[key] as T[], error: null };
   }
 
+  if (isRecord(data) && Array.isArray(data.data)) {
+    return { data: data.data as T[], error: null };
+  }
+
   return {
     data: null,
     error: {
@@ -261,6 +293,61 @@ function normalizeTemplate(payload: Record<string, unknown>): ReceptionistTempla
     },
     integrations: [],
     updatedAt: new Date().toISOString(),
+  };
+}
+
+function normalizeVoice(payload: Record<string, unknown>): Voice | null {
+  const id =
+    asString(payload.id) ||
+    asString(payload.voiceId) ||
+    asString(payload.elevenLabsVoiceId) ||
+    asString(payload.externalId);
+
+  if (!id) {
+    return null;
+  }
+
+  const name =
+    asString(payload.name) ||
+    asString(payload.voiceName) ||
+    asString(payload.displayName) ||
+    asString(payload.label) ||
+    id;
+
+  return {
+    id,
+    name,
+    displayName: asString(payload.displayName) || name,
+    provider: asString(payload.provider) || asString(payload.vendor) || "ElevenLabs",
+    locale:
+      asString(payload.locale) ||
+      asString(payload.languageCode) ||
+      asString(payload.mainLanguageId) ||
+      "sv-SE",
+  };
+}
+
+function normalizeLanguage(payload: Record<string, unknown>): Language | null {
+  const id =
+    asString(payload.id) ||
+    asString(payload.languageId) ||
+    asString(payload.code) ||
+    asString(payload.locale);
+
+  if (!id) {
+    return null;
+  }
+
+  const name =
+    asString(payload.name) ||
+    asString(payload.displayName) ||
+    asString(payload.label) ||
+    id;
+
+  return {
+    id,
+    name,
+    nativeName: asString(payload.nativeName) || asString(payload.localName) || name,
   };
 }
 
@@ -399,6 +486,8 @@ function toPartnerAgentPayload(input: AgentInput): Record<string, unknown> {
         voiceName: input.fields?.voice?.voiceName || input.voice,
         mainLanguageId: input.fields?.voice?.mainLanguageId || "sv",
         mainLanguage: input.fields?.voice?.mainLanguage || "Swedish",
+        additionalLanguageIds: input.fields?.voice?.additionalLanguageIds || [],
+        additionalLanguages: input.fields?.voice?.additionalLanguages || [],
       },
     },
     access: {
