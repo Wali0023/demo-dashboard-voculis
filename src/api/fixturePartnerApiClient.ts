@@ -9,6 +9,7 @@ import type {
   ReceptionistTemplate,
   RequirementInput,
   RequirementSummary,
+  ToolTestResult,
   Voice,
 } from "./types";
 
@@ -444,8 +445,35 @@ export function createFixturePartnerApiClient(): PartnerApiClient {
 
       return ok(agent);
     },
+    testTransferCall: (input) =>
+      ok(createToolTestResult(
+        `Fixture transfer-call test accepted for ${input.contacts.length} contact${input.contacts.length === 1 ? "" : "s"}.`,
+        input.dryRun,
+        input,
+      )),
+    testSendEmail: (input) =>
+      ok(createToolTestResult(
+        `Fixture send-email test accepted for ${input.recipients.length} recipient${input.recipients.length === 1 ? "" : "s"}.`,
+        input.dryRun,
+        input,
+      )),
     getBilling: () => ok({ ...billing }),
     getIntegrations: () => ok([...integrations]),
+  };
+}
+
+function createToolTestResult(
+  message: string,
+  dryRun: boolean,
+  details: unknown,
+): ToolTestResult {
+  return {
+    id: `tool-test-${Date.now()}`,
+    status: "success",
+    message,
+    testedAt: new Date().toISOString(),
+    dryRun,
+    details,
   };
 }
 

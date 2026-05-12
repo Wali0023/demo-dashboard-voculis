@@ -1,5 +1,6 @@
 import type {
   AgentInput,
+  AgentToolConfiguration,
   Agent,
   ApiError,
   ApiResult,
@@ -12,6 +13,9 @@ import type {
   ReceptionistTemplate,
   RequirementInput,
   RequirementSummary,
+  ToolTestResult,
+  EmailContact,
+  TransferContact,
   Voice,
 } from "./types";
 
@@ -20,7 +24,7 @@ type LiveClientConfig = {
   apiKey: string | null;
 };
 
-const REQUEST_TIMEOUT_MS = 10_000;
+const REQUEST_TIMEOUT_MS = 45_000;
 const ORG_CACHE_KEY = "voculis_company_org_numbers";
 
 export function createLivePartnerApiClient(
@@ -172,6 +176,42 @@ export function createLivePartnerApiClient(
 
         return {
           data: normalizeAgent(payload, input),
+          error: null,
+        };
+      }),
+    testTransferCall: (input) =>
+      request<unknown>("/tools/transfer-call/test", {
+        method: "POST",
+        body: toPartnerTransferToolTestPayload(input),
+      }).then((result) => {
+        if (result.error) {
+          return result;
+        }
+
+        return {
+          data: normalizeToolTestResult(
+            result.data,
+            "Transfer-call API test completed.",
+            input.dryRun,
+          ),
+          error: null,
+        };
+      }),
+    testSendEmail: (input) =>
+      request<unknown>("/tools/send-email/test", {
+        method: "POST",
+        body: toPartnerEmailToolTestPayload(input),
+      }).then((result) => {
+        if (result.error) {
+          return result;
+        }
+
+        return {
+          data: normalizeToolTestResult(
+            result.data,
+            "Send-email API test completed.",
+            input.dryRun,
+          ),
           error: null,
         };
       }),
@@ -432,6 +472,7 @@ function normalizeAgent(payload: Record<string, unknown>, fallback?: Partial<Age
       ? payload.integrations.filter((value): value is string => typeof value === "string")
       : fallback?.integrations || [],
     requirementsId: asString(payload.intakeId) || fallback?.requirementsId,
+    toolConfiguration: normalizeToolConfiguration(payload, fallback?.toolConfiguration),
     elevenLabsAgentId: asString(payload.elevenLabsAgentId) || fallback?.elevenLabsAgentId,
     status:
       statusRaw === "active" || statusRaw === "paused" || statusRaw === "provisioning"
@@ -466,35 +507,182 @@ function toPartnerAgentPayload(input: AgentInput): Record<string, unknown> {
     input.access.type === "sip" || input.access.type === "byoc"
       ? "sip_trunk"
       : input.access.type;
+  const toolConfiguration = getNonEmptyToolConfiguration(input.toolConfiguration);
+  const fields: Record<string, unknown> = {
+    agent: {
+      greetingMessage: input.fields?.agent?.greetingMessage,
+      role: input.fields?.agent?.role,
+      tasks: input.fields?.agent?.tasks,
+      limitations: input.fields?.agent?.limitations,
+      workflows: input.fields?.agent?.workflows,
+      tone: input.fields?.agent?.tone,
+    },
+    voice: {
+      voiceId: input.fields?.voice?.voiceId,
+      voiceName: input.fields?.voice?.voiceName || input.voice,
+      mainLanguageId: input.fields?.voice?.mainLanguageId || "sv",
+      mainLanguage: input.fields?.voice?.mainLanguage || "Swedish",
+      additionalLanguageIds: input.fields?.voice?.additionalLanguageIds || [],
+      additionalLanguages: input.fields?.voice?.additionalLanguages || [],
+    },
+  };
 
-  return {
+  if (toolConfiguration) {
+    fields.tools = toolConfiguration;
+  }
+
+  const payload: Record<string, unknown> = {
     templateId: input.templateId,
     companyId: input.companyId,
     intakeId: input.intakeId || input.requirementsId,
     agentName: input.name,
-    fields: {
-      agent: {
-        greetingMessage: input.fields?.agent?.greetingMessage,
-        role: input.fields?.agent?.role,
-        tasks: input.fields?.agent?.tasks,
-        limitations: input.fields?.agent?.limitations,
-        workflows: input.fields?.agent?.workflows,
-        tone: input.fields?.agent?.tone,
-      },
-      voice: {
-        voiceId: input.fields?.voice?.voiceId,
-        voiceName: input.fields?.voice?.voiceName || input.voice,
-        mainLanguageId: input.fields?.voice?.mainLanguageId || "sv",
-        mainLanguage: input.fields?.voice?.mainLanguage || "Swedish",
-        additionalLanguageIds: input.fields?.voice?.additionalLanguageIds || [],
-        additionalLanguages: input.fields?.voice?.additionalLanguages || [],
-      },
-    },
+    fields,
     access: {
       type: accessType,
     },
     integrations: input.integrations,
   };
+
+  if (toolConfiguration) {
+    payload.toolConfiguration = toolConfiguration;
+    payload.transferContacts = toolConfiguration.transferContacts;
+    payload.emailContacts = toolConfiguration.emailContacts;
+  }
+
+  return payload;
+}
+
+function toPartnerTransferToolTestPayload(input: {
+  companyId: string;
+  templateId: string;
+  agentName: string;
+  contacts: TransferContact[];
+  dryRun: boolean;
+}): Record<string, unknown> {
+  return {
+    companyId: input.companyId,
+    templateId: input.templateId,
+    agentName: input.agentName,
+    tool: "transferCall",
+    dryRun: input.dryRun,
+    contacts: input.contacts,
+    contact: input.contacts[0] ?? null,
+  };
+}
+
+function toPartnerEmailToolTestPayload(input: {
+  companyId: string;
+  templateId: string;
+  agentName: string;
+  recipients: EmailContact[];
+  dryRun: boolean;
+}): Record<string, unknown> {
+  return {
+    companyId: input.companyId,
+    templateId: input.templateId,
+    agentName: input.agentName,
+    tool: "sendEmail",
+    dryRun: input.dryRun,
+    recipients: input.recipients,
+    recipient: input.recipients[0] ?? null,
+    subject: "Voculis tool test",
+    body: "This is a dry-run test from the Tele2 demo dashboard.",
+  };
+}
+
+function normalizeToolTestResult(
+  payload: unknown,
+  fallbackMessage: string,
+  dryRun: boolean,
+): ToolTestResult {
+  const record = isRecord(payload) ? payload : {};
+  const rawStatus = asString(record.status);
+  const success =
+    rawStatus === "success" ||
+    rawStatus === "ok" ||
+    rawStatus === "completed" ||
+    record.ok === true ||
+    record.success === true;
+
+  return {
+    id: asString(record.id) || asString(record.requestId) || `tool-test-${Date.now()}`,
+    status: success || !rawStatus ? "success" : "failed",
+    message: asString(record.message) || fallbackMessage,
+    testedAt: asString(record.testedAt) || asString(record.createdAt) || new Date().toISOString(),
+    dryRun: typeof record.dryRun === "boolean" ? record.dryRun : dryRun,
+    details: payload,
+  };
+}
+
+function getNonEmptyToolConfiguration(
+  toolConfiguration: AgentToolConfiguration | undefined,
+): AgentToolConfiguration | null {
+  if (!toolConfiguration) {
+    return null;
+  }
+
+  const transferContacts = toolConfiguration.transferContacts.filter(hasToolContactContent);
+  const emailContacts = toolConfiguration.emailContacts.filter(hasToolContactContent);
+
+  if (!transferContacts.length && !emailContacts.length) {
+    return null;
+  }
+
+  return { transferContacts, emailContacts };
+}
+
+function normalizeToolConfiguration(
+  payload: Record<string, unknown>,
+  fallback?: AgentToolConfiguration,
+): AgentToolConfiguration | undefined {
+  const collectedFields = isRecord(payload.collectedFields) ? payload.collectedFields : null;
+  const collectedTools = collectedFields && isRecord(collectedFields.tools) ? collectedFields.tools : null;
+  const sources = [
+    isRecord(payload.toolConfiguration) ? payload.toolConfiguration : null,
+    collectedTools,
+    payload,
+  ];
+
+  for (const source of sources) {
+    if (!source) {
+      continue;
+    }
+
+    const transferContacts = normalizeTransferContacts(source.transferContacts);
+    const emailContacts = normalizeEmailContacts(source.emailContacts);
+
+    if (transferContacts.length || emailContacts.length) {
+      return { transferContacts, emailContacts };
+    }
+  }
+
+  return fallback;
+}
+
+function normalizeTransferContacts(value: unknown): TransferContact[] {
+  return Array.isArray(value)
+    ? value.filter(isRecord).map((item, index) => ({
+        id: asString(item.id) || `transfer-${index}`,
+        name: asString(item.name) || "",
+        phoneNumber: asString(item.phoneNumber) || asString(item.phone) || "",
+        scenario: asString(item.scenario) || "",
+      }))
+    : [];
+}
+
+function normalizeEmailContacts(value: unknown): EmailContact[] {
+  return Array.isArray(value)
+    ? value.filter(isRecord).map((item, index) => ({
+        id: asString(item.id) || `email-${index}`,
+        name: asString(item.name) || "",
+        email: asString(item.email) || "",
+        scenario: asString(item.scenario) || "",
+      }))
+    : [];
+}
+
+function hasToolContactContent(contact: TransferContact | EmailContact): boolean {
+  return Object.values(contact).some((value) => value.trim().length > 0);
 }
 
 function readOrganizationOverride(companyId: string): string | null {
